@@ -154,6 +154,7 @@ try {
     'com o formulário aberto os toasts sobem para o topo',
     ((await page.locator('[data-testid="toasts"]').getAttribute('class')) ?? '').includes('is-raised')
   )
+  await shot(page, '03a-edit-sheet-mobile-light.png')
   await page.click('[data-testid="repeat-expense"]')
   await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
   await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('52,00'))
@@ -263,7 +264,17 @@ try {
   await page.locator('.legend-row').first().click()
   await page.waitForTimeout(500)
   await shot(page, '10-analysis-highlight-mobile-light.png')
-  await page.locator('.legend-row').first().click()
+  await page.click('[data-testid="category-drill"]')
+  await page.waitForSelector('[data-testid="expenses-screen"]')
+  await page.waitForTimeout(500)
+  const drilled = await text(page, '[data-testid="expenses-count"]')
+  check('a análise leva às despesas da categoria destacada (4 despesas · 121,20 €)', drilled.includes('4 despesas · 121,20 €'), drilled)
+  check('o filtro de categoria vem preenchido', (await page.locator('[data-testid="expenses-category-filter"]').inputValue()) === 'Açúcar')
+  await shot(page, '10b-drill-category-mobile-light.png')
+  await page.click('[data-testid="expenses-clear-filters"]')
+  await page.waitForTimeout(400)
+  const cleared = await text(page, '[data-testid="expenses-count"]')
+  check('limpar filtros volta a mostrar todas as despesas', cleared.includes('18 despesas'), cleared)
 
   // Google Drive connect + first upload
   console.log('\nGoogle Drive simulado · sincronização nos dois sentidos')
@@ -429,9 +440,20 @@ try {
   await dpage.fill('[data-testid="description-input"]', 'Saco de açúcar 25 kg')
   await dpage.waitForTimeout(300)
   await shot(dpage, '17-sheet-desktop-light.png')
+  check(
+    'o formulário é um diálogo nomeado e modal',
+    await dpage.evaluate(() => {
+      const dialog = document.querySelector('[role="dialog"]')
+      return Boolean(dialog && dialog.getAttribute('aria-modal') === 'true' && dialog.getAttribute('aria-labelledby'))
+    })
+  )
   await dpage.keyboard.press('Escape')
   await dpage.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
   check('Escape fecha o formulário no computador', true)
+  check(
+    'ao fechar, o foco volta ao botão que abriu o formulário',
+    (await dpage.evaluate(() => document.activeElement?.getAttribute('data-testid'))) === 'sidebar-new'
+  )
 
   await dpage.click('[data-testid="nav-settings"]')
   await dpage.waitForSelector('[data-testid="settings-screen"]')
@@ -469,6 +491,23 @@ try {
   await dpage.keyboard.press('Escape')
   await dpage.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
 
+  // Desktop shortcuts: N opens a new expense, / jumps to Despesas with search focused
+  await dpage.keyboard.press('n')
+  await dpage.waitForSelector('[data-testid="expense-sheet"]')
+  check('atalho N abre uma nova despesa no computador', true)
+  await dpage.keyboard.press('Escape')
+  await dpage.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await dpage.keyboard.press('/')
+  await dpage.waitForSelector('[data-testid="expenses-screen"]')
+  await waitFor(async () => (await dpage.evaluate(() => document.activeElement?.getAttribute('data-testid'))) === 'expenses-search', {
+    label: 'foco na pesquisa com /'
+  })
+  check('atalho / abre Despesas com a pesquisa focada', true)
+  await dpage.keyboard.type('agroloja')
+  await dpage.waitForTimeout(300)
+  check('escrever na pesquisa filtra por fornecedor (4 despesas)', (await dpage.locator('[data-testid="expense-row"]').count()) === 4)
+  await dpage.fill('[data-testid="expenses-search"]', '')
+
   await dpage.click('[data-testid="nav-home"]')
   await dpage.waitForSelector('[data-testid="home-screen"]')
   await dpage.waitForTimeout(1500)
@@ -488,6 +527,19 @@ try {
   await dpage.waitForTimeout(1500)
   await shot(dpage, '21-analysis-desktop-light.png')
   await dpage.screenshot({ path: resolve(shotsDir, '21b-analysis-desktop-light-full.png'), fullPage: true })
+  await dpage.locator('[data-testid="apiary-drill"]').first().click()
+  await dpage.waitForSelector('[data-testid="expenses-screen"]')
+  await dpage.waitForTimeout(500)
+  const drilledApiary = await text(dpage, '[data-testid="expenses-count"]')
+  check(
+    'gastos por apiário levam às despesas desse apiário (14 despesas · 422,40 €)',
+    drilledApiary.includes('14 despesas · 422,40 €'),
+    drilledApiary
+  )
+  check('o filtro de apiário vem preenchido', (await dpage.locator('[data-testid="expenses-apiary-filter"]').inputValue()) === 'Serra')
+  await shot(dpage, '21c-drill-apiary-desktop-light.png')
+  await dpage.click('[data-testid="expenses-clear-filters"]')
+  await dpage.waitForTimeout(300)
   await dpage.click('[data-testid="nav-settings"]')
   await dpage.waitForSelector('[data-testid="settings-screen"]')
   await dpage.waitForTimeout(500)

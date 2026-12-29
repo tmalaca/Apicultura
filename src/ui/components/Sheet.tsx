@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { X } from 'lucide-react'
-import { useEffect, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 export function Sheet({
@@ -19,6 +19,9 @@ export function Sheet({
   testId?: string
 }) {
   const dragControls = useDragControls()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const titleId = useId()
   const [isDesktop, setIsDesktop] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(min-width: 720px)').matches
   )
@@ -30,10 +33,50 @@ export function Sheet({
     return () => media.removeEventListener('change', onChange)
   }, [])
 
+  // Move focus into the dialog on open and give it back to the trigger on close.
+  useEffect(() => {
+    if (!open) return
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    panelRef.current?.focus({ preventScroll: true })
+    return () => {
+      const previous = previousFocusRef.current
+      previousFocusRef.current = null
+      if (previous && document.contains(previous)) previous.focus({ preventScroll: true })
+    }
+  }, [open])
+
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const panel = panelRef.current
+      if (!panel) return
+      const items = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null)
+      if (items.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = items[0]
+      const last = items[items.length - 1]
+      const active = document.activeElement
+      if (!panel.contains(active)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     // Android hardware back (forwarded by App): close this sheet instead of leaving the screen.
     const onNativeBack = (event: Event) => {
@@ -73,10 +116,12 @@ export function Sheet({
           data-testid="sheet-backdrop"
         >
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             className={`sheet-panel ${wide ? 'sheet-wide' : ''}`}
             role="dialog"
             aria-modal="true"
-            aria-label={typeof title === 'string' ? title : undefined}
+            aria-labelledby={titleId}
             drag={isDesktop ? false : 'y'}
             dragControls={dragControls}
             dragListener={false}
@@ -95,7 +140,9 @@ export function Sheet({
               <span />
             </div>
             <div className="sheet-head" onPointerDown={startDrag}>
-              <h2 className="sheet-title">{title}</h2>
+              <h2 className="sheet-title" id={titleId}>
+                {title}
+              </h2>
               <button type="button" className="icon-btn" onClick={onClose} aria-label="Fechar">
                 <X size={20} />
               </button>

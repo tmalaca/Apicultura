@@ -1,33 +1,57 @@
 import { Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { availableMonths, expensesList, searchExpenses, sumTotals } from '../../core/analytics'
-import { sortedCategories } from '../../core/categories'
+import { foldLabel, sortedCategories } from '../../core/categories'
 import { formatDayHeading, formatMonthLabel, monthKeyOf, todayKey } from '../../core/dates'
 import { formatEUR } from '../../core/money'
 import type { Expense } from '../../core/types'
 import { useAppStore } from '../../state/store'
 import { EmptyState } from '../components/EmptyState'
 import { ExpenseRow } from '../components/ExpenseRow'
+import { navigate, useRouteQuery } from '../router'
 
 export function ExpensesScreen() {
   const expenses = useAppStore((s) => s.expenses)
   const categories = useAppStore((s) => s.settings.categories)
   const openSheet = useAppStore((s) => s.openSheet)
+  const routeQuery = useRouteQuery()
 
   const [query, setQuery] = useState('')
   const [month, setMonth] = useState<string>('all')
-  const [category, setCategory] = useState<string>('all')
+  const [category, setCategory] = useState<string>(() => routeQuery.category ?? 'all')
+  const [apiary, setApiary] = useState<string>(() => routeQuery.apiary ?? 'all')
+
+  useEffect(() => {
+    setCategory(routeQuery.category ?? 'all')
+    setApiary(routeQuery.apiary ?? 'all')
+    setMonth('all')
+  }, [routeQuery.category, routeQuery.apiary])
 
   const list = useMemo(() => expensesList(expenses), [expenses])
   const months = useMemo(() => availableMonths(expenses), [expenses])
+  const usedApiaries = useMemo(
+    () => [...new Set(list.map((e) => e.apiary.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-PT')),
+    [list]
+  )
   const today = todayKey()
 
   const filtered = useMemo(() => {
     let result = list
     if (month !== 'all') result = result.filter((e) => monthKeyOf(e.date) === month)
     if (category !== 'all') result = result.filter((e) => e.category === category)
+    if (apiary !== 'all') result = result.filter((e) => foldLabel(e.apiary) === foldLabel(apiary))
     return searchExpenses(result, query)
-  }, [list, month, category, query])
+  }, [list, month, category, apiary, query])
+
+  const filtersActive = query.trim() !== '' || month !== 'all' || category !== 'all' || apiary !== 'all'
+
+  function clearFilters() {
+    setQuery('')
+    setMonth('all')
+    setCategory('all')
+    setApiary('all')
+    if (routeQuery.category || routeQuery.apiary) navigate('expenses')
+  }
 
   const groups = useMemo(() => {
     const map = new Map<string, Expense[]>()
@@ -53,6 +77,11 @@ export function ExpensesScreen() {
               : `${filtered.length} ${filtered.length === 1 ? 'despesa' : 'despesas'} · ${formatEUR(total)}`}
           </p>
         </div>
+        {filtersActive && (
+          <button type="button" className="btn btn-soft btn-sm" onClick={clearFilters} data-testid="expenses-clear-filters">
+            Limpar filtros
+          </button>
+        )}
       </header>
 
       <div className="filters">
@@ -85,6 +114,22 @@ export function ExpensesScreen() {
                 </option>
               ))}
           </select>
+          {usedApiaries.length > 0 && (
+            <select
+              className="select"
+              value={apiary}
+              onChange={(event) => setApiary(event.target.value)}
+              aria-label="Filtrar por apiário"
+              data-testid="expenses-apiary-filter"
+            >
+              <option value="all">Todos os apiários</option>
+              {usedApiaries.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
         {months.length > 0 && (
           <div className="chip-row" role="group" aria-label="Filtrar por mês">

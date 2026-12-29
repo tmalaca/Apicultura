@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   byApiary,
@@ -19,6 +20,7 @@ import { FavoHexMap, TrendBars } from '../components/Charts'
 import { toneStyle } from '../components/CategoryIcon'
 import { EmptyState } from '../components/EmptyState'
 import { RollingNumber } from '../components/RollingNumber'
+import { hrefFor } from '../router'
 
 type Period = 'month' | 'last' | 'year' | 'all'
 
@@ -158,6 +160,15 @@ export function AnalysisScreen() {
                     </button>
                   )
                 })}
+                {activeCat && (
+                  <a
+                    className="link-btn favo-drill"
+                    href={hrefFor('expenses', { category: activeCat })}
+                    data-testid="category-drill"
+                  >
+                    Ver despesas de {activeCat} <ChevronRight size={14} aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </div>
           </section>
@@ -181,7 +192,12 @@ export function AnalysisScreen() {
               </div>
               <div className="breakdown-list">
                 {apiaries.map((row, index) => (
-                  <div className="breakdown-row" key={row.apiary}>
+                  <a
+                    className="breakdown-row breakdown-link"
+                    key={row.apiary}
+                    href={hrefFor('expenses', { apiary: row.apiary })}
+                    data-testid="apiary-drill"
+                  >
                     <span className="breakdown-name">
                       {row.apiary}
                       <span className="breakdown-pct">{Math.round(row.share * 100)}%</span>
@@ -196,7 +212,7 @@ export function AnalysisScreen() {
                         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.08 + index * 0.06 }}
                       />
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
             </section>

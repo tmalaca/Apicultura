@@ -4,6 +4,7 @@ import { ChartPie, House, List, Plus, Settings2, type LucideIcon } from 'lucide-
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '../state/store'
 import { isNativeApp } from './lib/platform'
+import { useAppShortcuts } from './lib/shortcuts'
 import { ExpenseSheet } from './components/ExpenseSheet'
 import { Brand, BrandMark } from './components/Logo'
 import { Onboarding } from './components/Onboarding'
@@ -70,6 +71,7 @@ export function App() {
   const openSheet = useAppStore((s) => s.openSheet)
   const route = useRoute()
   const theme = useResolvedTheme(themePref)
+  useAppShortcuts()
 
   const previousRoute = useRef<Route>(route)
   const direction = ROUTE_ORDER.indexOf(route) >= ROUTE_ORDER.indexOf(previousRoute.current) ? 1 : -1
@@ -157,6 +159,9 @@ export function App() {
             })}
           </nav>
           <div className="side-foot">
+            <p className="side-hint">
+              <kbd>N</kbd> nova despesa · <kbd>/</kbd> procurar
+            </p>
             <motion.button
               type="button"
               className="btn btn-primary btn-block"

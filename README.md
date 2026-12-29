@@ -31,6 +31,10 @@ vivem no dispositivo e no ficheiro do dono.
   - Sem rede, as alterações ficam em fila e sincronizam quando a rede volta.
 - **Análise**: "Favo de gastos" com 37 hexágonos proporcionais por categoria, totais do período (mês, mês passado,
   ano, tudo), gráfico dos últimos 12 meses, gastos por apiário (quando preenchido), maiores despesas e fornecedores.
+  Toca numa categoria (destaca) e em «Ver despesas de …», ou num apiário, para abrires a lista já filtrada; em
+  Despesas há filtro por apiário e «Limpar filtros».
+- **Atalhos no computador**: `N` abre uma nova despesa, `/` vai para Despesas com a pesquisa focada; `Esc` fecha o
+  formulário. Os diálogos prendem o foco, têm nome acessível e devolvem o foco ao botão que os abriu.
 - **Design próprio ("Favo, edição de campo")**: papel com trama de favo, tinta, mel e pinho; contornos e sombra
   dura nas peças táteis; Archivo variável + Schibsted Grotesk; livro do mês com odómetro de dígitos, abelha que
   aterra numa trilha pontilhada e barras de 14 dias; tema dia/noite; transições direcionais, sheet que se arrasta
@@ -101,12 +105,13 @@ Mais detalhe em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TRAPS.md`
 
 ## Estado verificado
 
-- `npm run check`: 49 testes unitários, verificação de tipos e ratchet de arquitetura.
-- `npm run test:e2e`: 46 verificações headless — atalhos, edição, repetir hoje com anular, toasts acima do
+- `npm run check`: 51 testes unitários, verificação de tipos e ratchet de arquitetura.
+- `npm run test:e2e`: 56 verificações headless — atalhos, edição, repetir hoje com anular, toasts acima do
   formulário, valores habituais e sugestões de fornecedor/apiário, validação, importação Excel (16 linhas,
-  categoria nova), análise (incluindo gastos por apiário), ligação ao Drive, envio automático, edição e linha nova
-  no Excel a entrar na app, apagar no telemóvel a sair do Excel, fila offline, tema noite, teclado (Escape),
-  movimento reduzido e ausência de erros de consola.
+  categoria nova), análise (incluindo gastos por apiário e salto para as despesas filtradas), ligação ao Drive,
+  envio automático, edição e linha nova no Excel a entrar na app, apagar no telemóvel a sair do Excel, fila
+  offline, tema noite, teclado (Escape, N, /), foco devolvido ao fechar o formulário, movimento reduzido e ausência
+  de erros de consola.
 - **APK Android 0.1.0**: compilado no CI e publicado em `/apk/favo.apk`; verificado num emulador Android 14 headless
   (12 verificações via WebView DevTools: onboarding, atalho Açúcar 25,50 €, Ajustes sem Drive, exportação Excel,
   botão Voltar). **Não provado** num telemóvel físico nem com o Google Drive ligado dentro do APK (adiado; ver

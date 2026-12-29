@@ -104,6 +104,10 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
   para fechar por física (>110 px ou >700 px/s); favo de atalhos com bloom escalonado; erro de formulário com shake;
   toast com visto desenhado (`pathLength`); barras e hexágonos com spring/stagger; `prefers-reduced-motion` em CSS.
 - Router por hash (`#/`, `#/despesas`, `#/analise`, `#/ajustes`) — funciona em GitHub Pages sem fallback de servidor.
+  `#/despesas?category=…&apiary=…` transporta filtros vindos da Análise (`parseHash`, `hrefFor`, `useRouteQuery`).
+- Atalhos de teclado no computador (`ui/lib/shortcuts.ts`): `N` abre nova despesa, `/` navega para Despesas e foca
+  a pesquisa; ignorados quando se escreve ou há um diálogo aberto. O `Sheet` prende o foco (Tab), nomeia o diálogo
+  com `aria-labelledby` e devolve o foco ao botão de origem ao fechar.
 - Gráficos são DOM/SVG próprios: `HeroBars` (14 dias), `FavoHexMap` (37 hexágonos, maior resto), `TrendBars`
   (12 meses); a legenda do favo mostra a quota em barra e os valores exatos.
 
@@ -123,7 +127,7 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
 
 ## Verificação
 
-- `npm run check` = `tsc --noEmit` + Vitest (49 testes) + `scripts/check-architecture.mjs` (orçamento de linhas por
+- `npm run check` = `tsc --noEmit` + Vitest (51 testes) + `scripts/check-architecture.mjs` (orçamento de linhas por
   ficheiro de concentração e pureza do núcleo).
 - `npm run test:e2e` = `tests/e2e/run.mjs`: Chromium headless contra `vite preview`; relógio fixo a 29/12/2026
   15:00 UTC; Google Identity, userinfo e Drive simulados por interceção de rotas; Excel real (ExcelJS) no Drive
