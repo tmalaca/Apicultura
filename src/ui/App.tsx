@@ -1,7 +1,9 @@
+import { App as CapApp } from '@capacitor/app'
 import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react'
 import { ChartPie, House, List, Plus, Settings2, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '../state/store'
+import { isNativeApp } from './lib/platform'
 import { ExpenseSheet } from './components/ExpenseSheet'
 import { Brand, BrandMark } from './components/Logo'
 import { Onboarding } from './components/Onboarding'
@@ -72,6 +74,8 @@ export function App() {
   const previousRoute = useRef<Route>(route)
   const direction = ROUTE_ORDER.indexOf(route) >= ROUTE_ORDER.indexOf(previousRoute.current) ? 1 : -1
 
+  const routeRef = useRef<Route>(route)
+
   useEffect(() => {
     void init()
   }, [init])
@@ -82,7 +86,37 @@ export function App() {
 
   useEffect(() => {
     previousRoute.current = route
+    routeRef.current = route
   }, [route])
+
+  // Android back gesture/button: close an open sheet first, then go to Início, then leave the app.
+  useEffect(() => {
+    if (!isNativeApp()) return
+    let disposed = false
+    let listener: { remove: () => Promise<void> } | null = null
+    void CapApp.addListener('backButton', () => {
+      const state = useAppStore.getState()
+      if (state.sheet.open) {
+        state.closeSheet()
+        return
+      }
+      const back = new CustomEvent('favo:back', { cancelable: true })
+      window.dispatchEvent(back)
+      if (back.defaultPrevented) return
+      if (routeRef.current !== 'home') {
+        navigate('home')
+        return
+      }
+      void CapApp.exitApp()
+    }).then((handle) => {
+      if (disposed) void handle.remove()
+      else listener = handle
+    })
+    return () => {
+      disposed = true
+      if (listener) void listener.remove()
+    }
+  }, [])
 
   if (!ready) {
     return (

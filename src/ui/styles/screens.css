@@ -868,6 +868,11 @@
   border-bottom: none;
 }
 
+a.action-row {
+  text-decoration: none;
+  color: inherit;
+}
+
 .action-row:hover {
   background: var(--surface-2);
 }

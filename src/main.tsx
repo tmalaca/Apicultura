@@ -7,7 +7,14 @@ import './ui/styles/bits.css'
 import './ui/styles/screens.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { isNativeApp } from './ui/lib/platform'
 import { App } from './ui/App'
+
+// The service worker caches the PWA for offline use in the browser. Inside the APK the
+// assets are already bundled, and a stale cache would hide app updates shipped with a new APK.
+if (!isNativeApp()) {
+  void import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
+}
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

@@ -12,7 +12,8 @@ export default defineConfig(() => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        injectRegister: 'auto',
+        // Registered from main.tsx only on the web; the native APK does not use a service worker.
+        injectRegister: null,
         includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable.png'],
         manifest: {
           name: 'Favo — Despesas do apiário',

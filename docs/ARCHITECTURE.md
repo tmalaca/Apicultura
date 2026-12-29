@@ -103,6 +103,20 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
 - Gráficos são DOM/SVG próprios: `HeroBars` (14 dias), `FavoHexMap` (37 hexágonos, maior resto), `TrendBars`
   (12 meses); a legenda do favo mostra a quota em barra e os valores exatos.
 
+## Android (Capacitor)
+
+- Projeto nativo em `android/` (Capacitor 9, `@capacitor/app` para o botão Voltar), configuração em
+  `capacitor.config.ts`; a build móvel usa `BASE_PATH=/` (`npm run build:mobile`) porque o Capacitor serve a app em
+  `https://localhost/`.
+- `src/ui/lib/platform.ts`: `isNativeApp()` (via `Capacitor.isNativePlatform()`) e `apkDownloadUrl()`. No nativo:
+  - `main.tsx` não regista service worker (os assets já vão no APK e um cache antigo esconderia atualizações);
+  - `App.tsx` trata `backButton`: fecha sheet aberto (via evento `favo:back` que o `Sheet` cancela), depois vai ao
+    Início, depois sai; o `Sheet` ouve `favo:back` além de Escape;
+  - `SettingsScreen` troca o painel de ligação ao Drive por um aviso (Drive no APK fica para depois do OAuth PKCE);
+  - na web, `AndroidSection` mostra o link para `/apk/favo.apk`.
+- O APK é compilado em CI (`.github/workflows/ci.yml` → artefacto; `.github/workflows/pages.yml` → `dist/apk/favo.apk`)
+  e verificado localmente num emulador headless via WebView DevTools; ver `docs/ANDROID_APK.md`.
+
 ## Verificação
 
 - `npm run check` = `tsc --noEmit` + Vitest (46 testes) + `scripts/check-architecture.mjs` (orçamento de linhas por

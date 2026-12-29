@@ -35,11 +35,18 @@ export function Sheet({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
+    // Android hardware back (forwarded by App): close this sheet instead of leaving the screen.
+    const onNativeBack = (event: Event) => {
+      event.preventDefault()
+      onClose()
+    }
     document.addEventListener('keydown', onKey)
+    window.addEventListener('favo:back', onNativeBack)
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('favo:back', onNativeBack)
       document.body.style.overflow = previousOverflow
     }
   }, [open, onClose])

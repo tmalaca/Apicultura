@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ChevronRight,
+  CloudOff,
   CloudUpload,
   Copy,
   Download,
@@ -21,11 +22,13 @@ import { formatEUR } from '../../core/money'
 import type { Category, ThemePref } from '../../core/types'
 import { WORKBOOK_FILE_NAME } from '../../core/workbook'
 import { useAppStore } from '../../state/store'
+import { AndroidSection } from '../components/AndroidSection'
 import { CategoryEditorSheet } from '../components/CategoryEditor'
 import { CategoryHex } from '../components/CategoryIcon'
 import { ImportDialog } from '../components/ImportDialog'
 import { Switch } from '../components/Switch'
 import { copyToClipboard, downloadBytes } from '../lib/files'
+import { isNativeApp } from '../lib/platform'
 
 const THEMES: Array<[ThemePref, string, typeof Sun]> = [
   ['auto', 'Auto', Monitor],
@@ -62,6 +65,7 @@ export function SettingsScreen() {
   useEffect(() => setClientInput(clientId), [clientId])
 
   const origin = typeof window === 'undefined' ? '' : window.location.origin
+  const native = isNativeApp()
   const drive = settings.drive
   const quickCount = settings.categories.filter((c) => c.quick).length
 
@@ -130,10 +134,17 @@ export function SettingsScreen() {
         <section className="settings-section" data-testid="settings-drive">
           <div className="settings-section-head">
             <h2 className="section-title">Google Drive</h2>
-            <p className="settings-desc">
-              O Favo guarda tudo neste dispositivo e mantém <strong>{drive?.fileName || WORKBOOK_FILE_NAME}</strong> em dia
-              no teu Google Drive. O que registas aqui aparece no Excel, e o que editas no Excel volta para aqui.
-            </p>
+            {native ? (
+              <p className="settings-desc">
+                O Favo guarda tudo neste dispositivo. No APK, a sincronização automática com o Google Drive fica para uma
+                próxima versão; usa o Excel para importar e descarregar as despesas.
+              </p>
+            ) : (
+              <p className="settings-desc">
+                O Favo guarda tudo neste dispositivo e mantém <strong>{drive?.fileName || WORKBOOK_FILE_NAME}</strong> em
+                dia no teu Google Drive. O que registas aqui aparece no Excel, e o que editas no Excel volta para aqui.
+              </p>
+            )}
           </div>
 
           {drive ? (
@@ -222,6 +233,22 @@ export function SettingsScreen() {
                 />
               </div>
             </>
+          ) : native ? (
+            <div className="drive-panel" data-testid="drive-native-note">
+              <div className="drive-status">
+                <span className="drive-badge" aria-hidden="true">
+                  <CloudOff size={22} />
+                </span>
+                <div className="drive-main">
+                  <span className="drive-email">Google Drive no APK</span>
+                  <span className="drive-meta">Fica para uma próxima versão</span>
+                </div>
+              </div>
+              <p className="field-hint">
+                A ligação automática ao Google Drive no APK precisa de um Client ID OAuth Android. Entretanto, o Favo
+                funciona offline e podes trocar o Excel com Importar Excel e Descarregar Excel.
+              </p>
+            </div>
           ) : (
             <>
               <label className="field">
@@ -353,6 +380,8 @@ export function SettingsScreen() {
           </div>
         </section>
 
+        {!native && <AndroidSection />}
+
         <section className="settings-section" data-testid="settings-categories">
           <div className="settings-section-head">
             <h2 className="section-title">Categorias e atalhos</h2>
@@ -468,7 +497,7 @@ export function SettingsScreen() {
         </section>
 
         <p className="field-hint" style={{ textAlign: 'center' }}>
-          Favo 0.1.0 · feito para o apiário
+          Favo 0.1.0 · feito para o apiário{native ? ' · app Android' : ''}
         </p>
       </div>
 

@@ -22,5 +22,7 @@ chama-se `Favo - Despesas.xlsx` e é encontrado por nome (`files.list` com `tras
 - Ao abrir uma sessão nova o browser pode pedir um toque em "Reconectar" quando o Google exige interação.
 - No APK (WebView) o Google bloqueia OAuth embutido; o plano em `docs/ANDROID_APK.md` é migrar o adaptador
   `GoogleAuth` para Authorization Code + PKCE com Chrome Custom Tabs e refresh token no armazenamento seguro.
+  O APK 0.1.0 sai **sem** ligação ao Drive: mostra um aviso em Ajustes e trabalha localmente com Importar/Descarregar
+  Excel; a PWA no browser mantém a sincronização. O OAuth PKCE e o cliente Android ficam para a próxima versão.
 - Se o dono perder o acesso ao ficheiro criado pela app (ex.: mudar de Client ID), pode sempre importar o Excel
   localmente em Ajustes → Importar Excel.

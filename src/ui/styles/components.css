@@ -82,7 +82,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 16px;
+  padding: calc(9px + env(safe-area-inset-top)) 16px 9px;
   background: var(--glass);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -211,7 +211,7 @@
     position: sticky;
     top: 0;
     height: 100dvh;
-    padding: 28px 18px 20px;
+    padding: calc(28px + env(safe-area-inset-top)) 18px 20px;
     border-right: 1.5px solid var(--line-strong);
     background: var(--surface);
     overflow-y: auto;

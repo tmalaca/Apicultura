@@ -44,12 +44,15 @@ O scope pedido é `drive.file` (a app só acede ao ficheiro que ela própria cri
 
 ## Instalar no Android
 
-1. Abre <https://tmalaca.github.io/Apicultura/> no Chrome do telemóvel.
-2. Menu (⋮) → **Instalar aplicação** (ou "Adicionar ao ecrã principal").
-3. Fica com ícone próprio, ecrã inteiro e funciona offline.
+**APK nativo (0.1.0):** abre <https://tmalaca.github.io/Apicultura/apk/favo.apk> no Chrome do telemóvel (ou
+**Ajustes → Android** na PWA), permite a instalação de apps desconhecidas quando o Android pedir e toca em
+**Instalar**. O APK funciona offline e traz os mesmos atalhos, Excel e análise. A ligação automática ao Google Drive
+no APK fica para uma próxima versão (usa Importar Excel / Descarregar Excel entretanto); a PWA no browser mantém a
+sincronização com o Drive. O APK é compilado no CI e publicado ao lado da PWA; detalhes, requisitos de build e
+verificação no emulador em [`docs/ANDROID_APK.md`](docs/ANDROID_APK.md).
 
-O APK nativo (Capacitor) ainda não está construído; o plano e o que muda no login estão em
-[`docs/ANDROID_APK.md`](docs/ANDROID_APK.md).
+**PWA (browser):** abre <https://tmalaca.github.io/Apicultura/> no Chrome → menu (⋮) → **Instalar aplicação**. Fica
+com ícone próprio, ecrã inteiro e funciona offline.
 
 ## Desenvolvimento
 
@@ -100,7 +103,11 @@ Mais detalhe em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TRAPS.md`
   (16 linhas, categoria nova), análise, ligação ao Drive, envio automático, edição e linha nova no Excel a entrar
   na app, apagar no telemóvel a sair do Excel, fila offline, tema noite, teclado (Escape), movimento reduzido e
   ausência de erros de consola.
-- **Não provado** contra a conta Google real: o adaptador foi exercitado contra um Drive simulado com o mesmo
+- **APK Android 0.1.0**: compilado no CI e publicado em `/apk/favo.apk`; verificado num emulador Android 14 headless
+  (12 verificações via WebView DevTools: onboarding, atalho Açúcar 25,50 €, Ajustes sem Drive, exportação Excel,
+  botão Voltar). **Não provado** num telemóvel físico nem com o Google Drive ligado dentro do APK (adiado; ver
+  `docs/ANDROID_APK.md`).
+- **Não provado** contra a conta Google real na PWA: o adaptador foi exercitado contra um Drive simulado com o mesmo
   contrato REST; falta colar o Client ID e fazer um teste real (ver `docs/GOOGLE_DRIVE_SETUP.md`).
 
 ## Decisões

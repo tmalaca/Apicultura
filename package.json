@@ -17,9 +17,16 @@
     "architecture": "node scripts/check-architecture.mjs",
     "check": "npm run typecheck && npm run test && npm run architecture",
     "test:e2e": "node tests/e2e/run.mjs",
-    "verify": "npm run check && npm run test:e2e"
+    "verify": "npm run check && npm run test:e2e",
+    "android:assets": "node scripts/generate-android-assets.mjs && capacitor-assets generate --android",
+    "build:mobile": "BASE_PATH=/ vite build && cap sync android",
+    "android:apk": "cd android && ./gradlew assembleDebug --no-daemon",
+    "android:build": "npm run build:mobile && npm run android:apk"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
     "@fontsource-variable/archivo": "^6.0.1",
     "@fontsource-variable/schibsted-grotesk": "^6.0.1",
     "dexie": "^4.4.7",
@@ -31,6 +38,8 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
