@@ -92,6 +92,10 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
   pinho `#143c2b`, contornos de 1,5 px e sombra dura nas peças táteis; tema noite via `[data-theme]`.
 - Tipografia: **Archivo Variable** (wdth + wght) em títulos, valores e odómetro; **Schibsted Grotesk** no corpo
   (`@fontsource-variable`, servidas localmente). Tamanhos 13/15/18 px + display.
+- Preenchimento rápido (`QuickFill`, `ExpenseMoreFields`, `core/suggestions.ts`): chips com os últimos valores de
+  cada categoria, `datalist` de fornecedores/apiários frequentes, e **Repetir hoje** no formulário de edição.
+  A análise agrupa também por apiário (`byApiary` em `core/analytics.ts`). Os toasts passam para o topo
+  (`.toasts.is-raised`) enquanto o sheet está aberto, para não taparem os campos.
 - CSS artesanal em quatro ficheiros com ratchet de linhas: `tokens.css` (cor, tipo, forma, movimento),
   `base.css`, `components.css` (shell, navegação, botões, formulários, linhas, favo de atalhos, sheets) e
   `bits.css` (toasts, estados vazios, arranque, importação); `screens.css` para os ecrãs.
@@ -119,7 +123,7 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
 
 ## Verificação
 
-- `npm run check` = `tsc --noEmit` + Vitest (46 testes) + `scripts/check-architecture.mjs` (orçamento de linhas por
+- `npm run check` = `tsc --noEmit` + Vitest (49 testes) + `scripts/check-architecture.mjs` (orçamento de linhas por
   ficheiro de concentração e pureza do núcleo).
 - `npm run test:e2e` = `tests/e2e/run.mjs`: Chromium headless contra `vite preview`; relógio fixo a 29/12/2026
   15:00 UTC; Google Identity, userinfo e Drive simulados por interceção de rotas; Excel real (ExcelJS) no Drive

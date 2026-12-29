@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import {
+  byApiary,
   byCategory,
   expensesInRange,
   expensesList,
@@ -45,6 +46,7 @@ export function AnalysisScreen() {
   const byCat = useMemo(() => byCategory(filtered), [filtered])
   const series = useMemo(() => monthlySeries(expenses, month, 12), [expenses, month])
   const suppliers = topSuppliers(filtered, 3)
+  const apiaries = useMemo(() => byApiary(filtered), [filtered])
   const biggest = [...filtered].sort((a, b) => b.total - a.total).slice(0, 3)
   const activeCat = active && byCat.some((row) => row.category === active) ? active : null
 
@@ -168,6 +170,37 @@ export function AnalysisScreen() {
               <TrendBars series={series} currentMonth={month} />
             </div>
           </section>
+
+          {apiaries.length > 0 && (
+            <section data-testid="apiary-breakdown">
+              <div className="section-head">
+                <h2 className="section-title">Gastos por apiário</h2>
+                <span className="result-count">
+                  {apiaries.length} {apiaries.length === 1 ? 'apiário' : 'apiários'}
+                </span>
+              </div>
+              <div className="breakdown-list">
+                {apiaries.map((row, index) => (
+                  <div className="breakdown-row" key={row.apiary}>
+                    <span className="breakdown-name">
+                      {row.apiary}
+                      <span className="breakdown-pct">{Math.round(row.share * 100)}%</span>
+                    </span>
+                    <span className="breakdown-amount">{formatEUR(row.total)}</span>
+                    <div className="breakdown-track">
+                      <motion.div
+                        className="breakdown-fill"
+                        style={{ background: 'var(--pine-2)', width: `${(row.total / apiaries[0].total) * 100}%` }}
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.08 + index * 0.06 }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           <div className="two-col">
             <section>

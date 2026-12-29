@@ -28,17 +28,18 @@ function ToastIcon({ tone }: { tone: ToastItem['tone'] }) {
 
 export function Toasts() {
   const toasts = useAppStore((s) => s.toasts)
+  const sheetOpen = useAppStore((s) => s.sheet.open)
   const dismiss = useAppStore((s) => s.dismissToast)
 
   return createPortal(
-    <div className="toasts" role="status" aria-live="polite">
+    <div className={`toasts ${sheetOpen ? 'is-raised' : ''}`} role="status" aria-live="polite" data-testid="toasts">
       <AnimatePresence initial={false}>
         {toasts.map((toast) => (
           <motion.div
             key={toast.id}
             layout
             className="toast"
-            initial={{ opacity: 0, y: 16, scale: 0.94 }}
+            initial={{ opacity: 0, y: sheetOpen ? -14 : 16, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95, transition: { duration: 0.16, ease: [0.7, 0, 0.84, 0] } }}
             transition={{ type: 'spring', stiffness: 430, damping: 30 }}

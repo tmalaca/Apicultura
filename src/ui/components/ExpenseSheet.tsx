@@ -1,12 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, ChevronDown, CircleAlert, Ellipsis, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowRight, ChevronDown, CircleAlert, Ellipsis, RefreshCw, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { findCategory, sortedCategories } from '../../core/categories'
 import { addDays, parseNumberValue, todayKey } from '../../core/dates'
 import { ExpenseValidationError, suggestTotal, type ExpenseInput } from '../../core/expenses'
 import { formatAmountInput, formatEUR, formatNumber, parseMoney } from '../../core/money'
+import { frequentValues, recentTotals } from '../../core/suggestions'
 import { useAppStore } from '../../state/store'
 import { CategoryHex, toneStyle } from './CategoryIcon'
+import { ExpenseMoreFields } from './ExpenseMoreFields'
+import { AmountPresets, FieldSuggestions } from './QuickFill'
 import { Sheet } from './Sheet'
 
 function placeholderFor(category: string): string {
@@ -120,6 +123,10 @@ export function ExpenseSheet() {
   const parsedQty = quantityText.trim() === '' ? null : parseNumberValue(quantityText)
   const parsedUnitPrice = unitPriceText.trim() === '' ? null : parseMoney(unitPriceText)
   const suggested = suggestTotal(parsedQty, parsedUnitPrice)
+  const history = useMemo(() => Object.values(expenses), [expenses])
+  const presetTotals = useMemo(() => (editing ? [] : recentTotals(history, categoryName, 3)), [editing, history, categoryName])
+  const supplierOptions = useMemo(() => frequentValues(history, 'supplier', 8), [history])
+  const apiaryOptions = useMemo(() => frequentValues(history, 'apiary', 8), [history])
 
   useEffect(() => {
     if (!sheet.open || totalTouched) return
@@ -198,6 +205,37 @@ export function ExpenseSheet() {
     }
   }
 
+  async function repeatToday() {
+    if (!editing || saving) return
+    setSaving(true)
+    setError(null)
+    const input: ExpenseInput = {
+      date: today,
+      category: editing.category,
+      description: editing.description,
+      quantity: editing.quantity,
+      unit: editing.unit,
+      unitPrice: editing.unitPrice,
+      total: editing.total,
+      supplier: editing.supplier,
+      apiary: editing.apiary,
+      notes: editing.notes
+    }
+    try {
+      const created = await addExpense(input)
+      closeSheet()
+      pushToast({
+        tone: 'success',
+        message: `Repetida hoje · ${formatEUR(created.total)} em ${created.category}`,
+        actionLabel: 'Anular',
+        action: () => void deleteExpense(created.id, true)
+      })
+    } catch (err) {
+      fail(err instanceof Error ? err.message : 'Não foi possível repetir a despesa.')
+      setSaving(false)
+    }
+  }
+
   const yesterday = addDays(today, -1)
 
   return (
@@ -247,6 +285,17 @@ export function ExpenseSheet() {
             <p className="amount-note">
               {formatNumber(parsedQty)} {unit || category?.unit || ''} × {formatEUR(parsedUnitPrice)} = {formatEUR(suggested)}
             </p>
+          )}
+          {!editing && (
+            <AmountPresets
+              totals={presetTotals}
+              value={totalText}
+              onPick={(text) => {
+                setTotalText(text)
+                setTotalTouched(true)
+                setError(null)
+              }}
+            />
           )}
         </div>
 
@@ -375,93 +424,21 @@ export function ExpenseSheet() {
             />
             {moreOpen ? 'Menos detalhes' : 'Quantidade, preço unitário, fornecedor e notas'}
           </button>
-          <AnimatePresence initial={false}>
-            {moreOpen && (
-              <motion.div
-                className="more-fields"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className="form-row-3">
-                  <label className="field">
-                    <span className="field-label">Quantidade</span>
-                    <input
-                      className="input"
-                      inputMode="decimal"
-                      value={quantityText}
-                      onChange={(event) => setQuantityText(event.target.value)}
-                      placeholder="0"
-                      aria-label="Quantidade"
-                      data-testid="quantity-input"
-                    />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">Unidade</span>
-                    <input
-                      className="input"
-                      value={unit}
-                      onChange={(event) => setUnit(event.target.value)}
-                      placeholder="kg"
-                      maxLength={12}
-                      aria-label="Unidade"
-                    />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">Preço unitário</span>
-                    <input
-                      className="input"
-                      inputMode="decimal"
-                      value={unitPriceText}
-                      onChange={(event) => {
-                        setUnitPriceText(event.target.value)
-                        setTotalTouched(false)
-                      }}
-                      placeholder="0,00"
-                      aria-label="Preço unitário em euros"
-                      data-testid="unit-price-input"
-                    />
-                  </label>
-                </div>
-                <div className="form-row">
-                  <label className="field">
-                    <span className="field-label">Fornecedor</span>
-                    <input
-                      className="input"
-                      value={supplier}
-                      onChange={(event) => setSupplier(event.target.value)}
-                      placeholder="Opcional"
-                      maxLength={120}
-                      data-testid="supplier-input"
-                    />
-                  </label>
-                  <label className="field">
-                    <span className="field-label">Apiário</span>
-                    <input
-                      className="input"
-                      value={apiary}
-                      onChange={(event) => setApiary(event.target.value)}
-                      placeholder="Opcional"
-                      maxLength={120}
-                      data-testid="apiary-input"
-                    />
-                  </label>
-                </div>
-                <label className="field">
-                  <span className="field-label">Notas</span>
-                  <textarea
-                    className="textarea"
-                    value={notes}
-                    onChange={(event) => setNotes(event.target.value)}
-                    placeholder="Opcional"
-                    maxLength={600}
-                    data-testid="notes-input"
-                  />
-                </label>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <ExpenseMoreFields
+            open={moreOpen}
+            value={{ quantityText, unit, unitPriceText, supplier, apiary, notes }}
+            onChange={(patch) => {
+              if (patch.quantityText !== undefined) setQuantityText(patch.quantityText)
+              if (patch.unit !== undefined) setUnit(patch.unit)
+              if (patch.supplier !== undefined) setSupplier(patch.supplier)
+              if (patch.apiary !== undefined) setApiary(patch.apiary)
+              if (patch.notes !== undefined) setNotes(patch.notes)
+            }}
+            onUnitPriceChange={(text) => {
+              setUnitPriceText(text)
+              setTotalTouched(false)
+            }}
+          />
         </div>
 
         {error && (
@@ -478,7 +455,22 @@ export function ExpenseSheet() {
           </motion.p>
         )}
 
+        <FieldSuggestions id="favo-supplier-options" values={supplierOptions} />
+        <FieldSuggestions id="favo-apiary-options" values={apiaryOptions} />
+
         <div className="sheet-actions">
+          {editing && (
+            <button
+              type="button"
+              className="btn btn-soft btn-sm"
+              onClick={() => void repeatToday()}
+              disabled={saving}
+              data-testid="repeat-expense"
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              Repetir hoje
+            </button>
+          )}
           {editing && !confirmDelete && (
             <button type="button" className="btn btn-danger btn-sm" onClick={() => setConfirmDelete(true)} data-testid="delete-expense">
               <Trash2 size={16} aria-hidden="true" />

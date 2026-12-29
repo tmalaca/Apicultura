@@ -21,6 +21,28 @@
   }
 }
 
+/* While a sheet is open, keep toasts clear of the form. */
+.toasts.is-raised {
+  top: calc(14px + env(safe-area-inset-top));
+  bottom: auto;
+}
+
+/* ---------- Quick-fill presets ---------- */
+.amount-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.amount-presets-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-right: 2px;
+}
+
 .toast {
   pointer-events: auto;
   display: flex;

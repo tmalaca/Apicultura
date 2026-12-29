@@ -77,7 +77,7 @@ export interface AppStore {
   init: () => Promise<void>
   addExpense: (input: ExpenseInput) => Promise<Expense>
   updateExpense: (id: string, patch: ExpenseInput) => Promise<Expense>
-  deleteExpense: (id: string) => Promise<void>
+  deleteExpense: (id: string, silent?: boolean) => Promise<void>
   restoreExpense: (expense: Expense) => Promise<void>
   openSheet: (opts?: { editingId?: string; category?: string; date?: string }) => void
   closeSheet: () => void
@@ -250,7 +250,7 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     return updated
   },
 
-  deleteExpense: async (id) => {
+  deleteExpense: async (id, silent = false) => {
     const existing = get().expenses[id]
     if (!existing) return
     const now = new Date().toISOString()
@@ -263,6 +263,7 @@ export const useAppStore = create<AppStore>()((set, get) => ({
       return { expenses, tombstones }
     })
     scheduleAutoSync()
+    if (silent) return
     get().pushToast({
       message: 'Despesa apagada.',
       tone: 'info',

@@ -1178,13 +1178,14 @@ a.action-row {
 
 .sheet-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
   margin-top: 2px;
 }
 
 .sheet-actions .btn-primary {
-  flex: 1;
+  flex: 1 1 160px;
 }
 
 /* ---------- Onboarding ---------- */

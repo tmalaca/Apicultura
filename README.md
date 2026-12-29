@@ -16,6 +16,8 @@ vivem no dispositivo e no ficheiro do dono.
   5 kg, 25 kg…).
 - **Despesas completas**: categoria, descrição, data (Hoje/Ontem/outra), quantidade, unidade, preço unitário
   (total calculado sozinho), fornecedor, apiário e notas. Editar, apagar com "Anular" e pesquisar por qualquer campo.
+  Ao registar, os **últimos valores da categoria** aparecem em chips de um toque; fornecedor e apiário sugerem o
+  histórico. Ao editar uma despesa, **Repetir hoje** cria logo uma cópia com a data de hoje (com "Anular").
 - **Excel como base de dados**:
   - Importa qualquer folha de cálculo `.xlsx`: deteta a linha do cabeçalho, propõe o mapeamento das colunas
     (Data, Categoria, Descrição, Valor, …) e mostra uma pré-visualização antes de importar.
@@ -28,11 +30,12 @@ vivem no dispositivo e no ficheiro do dono.
   - Em conflito no mesmo campo, ganha o Excel (a fonte de verdade). Alterações a campos diferentes combinam-se.
   - Sem rede, as alterações ficam em fila e sincronizam quando a rede volta.
 - **Análise**: "Favo de gastos" com 37 hexágonos proporcionais por categoria, totais do período (mês, mês passado,
-  ano, tudo), gráfico dos últimos 12 meses, maiores despesas e fornecedores.
+  ano, tudo), gráfico dos últimos 12 meses, gastos por apiário (quando preenchido), maiores despesas e fornecedores.
 - **Design próprio ("Favo, edição de campo")**: papel com trama de favo, tinta, mel e pinho; contornos e sombra
   dura nas peças táteis; Archivo variável + Schibsted Grotesk; livro do mês com odómetro de dígitos, abelha que
   aterra numa trilha pontilhada e barras de 14 dias; tema dia/noite; transições direcionais, sheet que se arrasta
-  para fechar, toast com visto desenhado e respeito por `prefers-reduced-motion`.
+  para fechar, toast com visto desenhado que sobe para o topo enquanto o formulário está aberto, e respeito por
+  `prefers-reduced-motion`.
 - **PWA instalável**: manifest, ícones e service worker; instala no Android pelo Chrome (menu → Instalar aplicação)
   e funciona offline.
 
@@ -98,11 +101,12 @@ Mais detalhe em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TRAPS.md`
 
 ## Estado verificado
 
-- `npm run check`: 46 testes unitários, verificação de tipos e ratchet de arquitetura.
-- `npm run test:e2e`: 38 verificações headless — atalhos, edição, apagar/anular, validação, importação Excel
-  (16 linhas, categoria nova), análise, ligação ao Drive, envio automático, edição e linha nova no Excel a entrar
-  na app, apagar no telemóvel a sair do Excel, fila offline, tema noite, teclado (Escape), movimento reduzido e
-  ausência de erros de consola.
+- `npm run check`: 49 testes unitários, verificação de tipos e ratchet de arquitetura.
+- `npm run test:e2e`: 46 verificações headless — atalhos, edição, repetir hoje com anular, toasts acima do
+  formulário, valores habituais e sugestões de fornecedor/apiário, validação, importação Excel (16 linhas,
+  categoria nova), análise (incluindo gastos por apiário), ligação ao Drive, envio automático, edição e linha nova
+  no Excel a entrar na app, apagar no telemóvel a sair do Excel, fila offline, tema noite, teclado (Escape),
+  movimento reduzido e ausência de erros de consola.
 - **APK Android 0.1.0**: compilado no CI e publicado em `/apk/favo.apk`; verificado num emulador Android 14 headless
   (12 verificações via WebView DevTools: onboarding, atalho Açúcar 25,50 €, Ajustes sem Drive, exportação Excel,
   botão Voltar). **Não provado** num telemóvel físico nem com o Google Drive ligado dentro do APK (adiado; ver

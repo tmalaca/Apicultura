@@ -139,6 +139,35 @@ export function monthComparison(
   return { current, previous, deltaPct }
 }
 
+export interface ApiaryTotal {
+  apiary: string
+  total: number
+  count: number
+  share: number
+}
+
+export function byApiary(list: Expense[]): ApiaryTotal[] {
+  const map = new Map<string, { label: string; total: number; count: number }>()
+  for (const e of list) {
+    const apiary = e.apiary.replace(/\s+/g, ' ').trim()
+    if (apiary === '') continue
+    const key = apiary.toLocaleLowerCase('pt-PT')
+    const entry = map.get(key) ?? { label: apiary, total: 0, count: 0 }
+    entry.total += e.total
+    entry.count += 1
+    map.set(key, entry)
+  }
+  const grand = sumTotals(list)
+  return [...map.values()]
+    .map((v) => ({
+      apiary: v.label,
+      total: roundMoney(v.total),
+      count: v.count,
+      share: grand > 0 ? v.total / grand : 0
+    }))
+    .sort((a, b) => b.total - a.total || a.apiary.localeCompare(b.apiary, 'pt-PT'))
+}
+
 export function availableMonths(expenses: Record<string, Expense>): string[] {
   const months = new Set<string>()
   for (const e of Object.values(expenses)) months.add(monthKeyOf(e.date))

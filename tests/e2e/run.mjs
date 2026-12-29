@@ -146,6 +146,32 @@ try {
   await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('26,00'))
   check('editar uma despesa existente atualiza o total (26,00 €)', true)
 
+  // Repeat today + toast raised above the open sheet
+  await page.locator('[data-testid="recent-list"] [data-testid="expense-row"]').first().click()
+  await page.waitForSelector('[data-testid="expense-sheet"]')
+  await page.waitForTimeout(400)
+  check(
+    'com o formulário aberto os toasts sobem para o topo',
+    ((await page.locator('[data-testid="toasts"]').getAttribute('class')) ?? '').includes('is-raised')
+  )
+  await page.click('[data-testid="repeat-expense"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('52,00'))
+  const repeatToast = ((await page.locator('[data-testid="toast"]').last().textContent()) ?? '').replace(/\s+/g, ' ').trim()
+  check(
+    'Repetir hoje duplica a despesa com a data de hoje (52,00 €) e oferece Anular',
+    repeatToast.includes('Repetida hoje') && repeatToast.includes('26,00'),
+    repeatToast
+  )
+  check('com o formulário fechado os toasts voltam ao fundo', !((await page.locator('[data-testid="toasts"]').getAttribute('class')) ?? '').includes('is-raised'))
+  await page.getByRole('button', { name: 'Anular' }).last().click()
+  await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('26,00'))
+  check('Anular remove a cópia repetida (total volta a 26,00 €)', (await page.locator('[data-testid="recent-list"] [data-testid="expense-row"]').count()) === 1)
+  await waitFor(async () => !(await page.locator('[data-testid="toast"]', { hasText: 'Despesa apagada' }).count()), {
+    timeout: 6000,
+    label: 'toast da anulação desaparece'
+  })
+
   await page.click('[data-testid="fab-new"]')
   await page.waitForSelector('[data-testid="expense-sheet"]')
   await page.waitForTimeout(450)
@@ -231,6 +257,8 @@ try {
   await page.waitForTimeout(1500)
   const analysisTotal = await text(page, '[data-testid="analysis-total"]')
   check('análise de dezembro soma 258,30 €', analysisTotal.includes('258,30'), analysisTotal)
+  const apiaryText = await text(page, '[data-testid="apiary-breakdown"]')
+  check('análise mostra gastos por apiário (Serra, 190,60 €)', apiaryText.includes('Serra') && apiaryText.includes('190,60'), apiaryText)
   await shot(page, '09-analysis-mobile-light.png')
   await page.locator('.legend-row').first().click()
   await page.waitForTimeout(500)
@@ -416,6 +444,31 @@ try {
   await dpage.click('[data-testid="import-confirm"]')
   await dpage.waitForSelector('[data-testid="import-dialog"]', { state: 'detached' })
   await dpage.waitForTimeout(4600)
+
+  // Quick-fill with history: frequent totals, supplier and apiary suggestions
+  await dpage.click('[data-testid="sidebar-new"]')
+  await dpage.waitForSelector('[data-testid="expense-sheet"]')
+  await dpage.waitForTimeout(450)
+  await dpage.waitForSelector('[data-testid="cat-pick-acucar"]')
+  await dpage.click('[data-testid="cat-pick-acucar"]')
+  await dpage.waitForTimeout(300)
+  const presetsText = await text(dpage, '[data-testid="amount-presets"]')
+  check('o formulário sugere os últimos valores da categoria (24,90 €)', presetsText.includes('24,90 €'), presetsText)
+  await dpage.locator('[data-testid="amount-presets"] button', { hasText: '24,90 €' }).click()
+  check('tocar num valor habitual preenche o valor', (await dpage.locator('[data-testid="amount-input"]').inputValue()) === '24,9')
+  await dpage.getByRole('button', { name: 'Quantidade, preço unitário, fornecedor e notas' }).click()
+  await dpage.waitForTimeout(400)
+  const supplierOpts = await dpage.locator('#favo-supplier-options option').evaluateAll((els) => els.map((e) => e.value))
+  const apiaryOpts = await dpage.locator('#favo-apiary-options option').evaluateAll((els) => els.map((e) => e.value))
+  check(
+    'fornecedor e apiário sugerem valores do histórico',
+    supplierOpts.includes('AgroLoja') && apiaryOpts.includes('Serra'),
+    `${supplierOpts.join('|')} / ${apiaryOpts.join('|')}`
+  )
+  await shot(dpage, '17b-sheet-presets-desktop-light.png')
+  await dpage.keyboard.press('Escape')
+  await dpage.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+
   await dpage.click('[data-testid="nav-home"]')
   await dpage.waitForSelector('[data-testid="home-screen"]')
   await dpage.waitForTimeout(1500)

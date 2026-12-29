@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   availableMonths,
+  byApiary,
   byCategory,
   dailySeries,
   expensesInRange,
@@ -92,6 +93,22 @@ describe('analytics', () => {
     expect(cats[0]).toMatchObject({ category: 'Açúcar', total: 31.5, count: 2 })
     expect(cats[0].share).toBeCloseTo(31.5 / 50)
     expect(cats[1]).toMatchObject({ category: 'Medicamentos', total: 18.5 })
+  })
+
+  it('groups spending by apiary, ignoring blanks and folding case', () => {
+    const list = [
+      makeExpense({ id: 'a', total: 30, apiary: 'Serra' }),
+      makeExpense({ id: 'b', total: 25, apiary: ' serra ' }),
+      makeExpense({ id: 'c', total: 40, apiary: 'Lameira' }),
+      makeExpense({ id: 'd', total: 105, apiary: '' })
+    ]
+    const rows = byApiary(list)
+    expect(rows.map((r) => [r.apiary, r.total, r.count])).toEqual([
+      ['Serra', 55, 2],
+      ['Lameira', 40, 1]
+    ])
+    expect(rows[0].share).toBeCloseTo(55 / 200)
+    expect(byApiary([])).toEqual([])
   })
 
   it('builds monthly and daily series with empty buckets', () => {
