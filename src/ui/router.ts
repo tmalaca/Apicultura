@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { isValidDateKey } from '../core/dates'
 
 export type Route = 'home' | 'expenses' | 'analysis' | 'settings'
 
 export interface RouteQuery {
   category?: string
   apiary?: string
+  from?: string
+  to?: string
 }
 
 const HASH_FOR: Record<Route, string> = {
@@ -23,8 +26,14 @@ export function parseHash(hash: string): { route: Route; query: RouteQuery } {
   const query: RouteQuery = {}
   const category = params.get('category')?.trim()
   const apiary = params.get('apiary')?.trim()
+  const from = params.get('from')?.trim()
+  const to = params.get('to')?.trim()
   if (category) query.category = category
   if (apiary) query.apiary = apiary
+  if (from && to && isValidDateKey(from) && isValidDateKey(to) && from <= to) {
+    query.from = from
+    query.to = to
+  }
   return { route, query }
 }
 
@@ -40,6 +49,10 @@ export function hrefFor(route: Route, query: RouteQuery = {}): string {
   const params = new URLSearchParams()
   if (query.category) params.set('category', query.category)
   if (query.apiary) params.set('apiary', query.apiary)
+  if (query.from && query.to && isValidDateKey(query.from) && isValidDateKey(query.to) && query.from <= query.to) {
+    params.set('from', query.from)
+    params.set('to', query.to)
+  }
   const search = params.toString()
   return search ? `${HASH_FOR[route]}?${search}` : HASH_FOR[route]
 }

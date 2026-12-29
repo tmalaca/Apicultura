@@ -30,6 +30,10 @@
 
 - **`src/core/` é puro.** Não importa React, Dexie, ExcelJS, motion, zustand, nem usa `window`/`document`/`fetch`.
   O ratchet `scripts/check-architecture.mjs` falha se o fizer. Tudo aqui testa-se em Node com Vitest.
+- **Navegação com filtros no hash.** `src/ui/router.ts` guarda categoria, apiário e período (`from`/`to` em
+  `YYYY-MM-DD`) no hash; a Análise passa o período ativo nos drill-downs e o Início passa o mês atual. Despesas lê
+  esses parâmetros, mostra o período como chip removível e ordena com `sortExpenses` (`recent`, `amount-desc`,
+  `amount-asc`). `monthPace` estima média diária e projeção do mês sem tocar em UI.
 - **Portas e adaptadores.** `src/core/ports.ts` define `DriveGateway` e os erros (`AuthRequiredError`,
   `DriveApiError`). `GoogleDriveGateway` (REST real) e o `MemoryDrive` dos testes/e2e (simulado) implementam a
   mesma porta. `runSync` recebe gateway, relógio, `newId` e estado por parâmetro — testável sem rede nem relógio real.

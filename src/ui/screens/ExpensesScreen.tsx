@@ -1,12 +1,12 @@
-import { Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { availableMonths, expensesList, searchExpenses, sumTotals } from '../../core/analytics'
-import { foldLabel, sortedCategories } from '../../core/categories'
-import { formatDayHeading, formatMonthLabel, monthKeyOf, todayKey } from '../../core/dates'
+import { availableMonths, expensesList, searchExpenses, sortExpenses, sumTotals, type ExpenseSort } from '../../core/analytics'
+import { foldLabel } from '../../core/categories'
+import { formatDayHeading, monthKeyOf, todayKey } from '../../core/dates'
 import { formatEUR } from '../../core/money'
 import type { Expense } from '../../core/types'
 import { useAppStore } from '../../state/store'
 import { EmptyState } from '../components/EmptyState'
+import { ExpenseFilters } from '../components/ExpenseFilters'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { navigate, useRouteQuery } from '../router'
 
@@ -20,6 +20,10 @@ export function ExpensesScreen() {
   const [month, setMonth] = useState<string>('all')
   const [category, setCategory] = useState<string>(() => routeQuery.category ?? 'all')
   const [apiary, setApiary] = useState<string>(() => routeQuery.apiary ?? 'all')
+  const [sort, setSort] = useState<ExpenseSort>('recent')
+  const from = routeQuery.from ?? null
+  const to = routeQuery.to ?? null
+  const range = from && to ? { from, to } : null
 
   useEffect(() => {
     setCategory(routeQuery.category ?? 'all')
@@ -37,20 +41,31 @@ export function ExpensesScreen() {
 
   const filtered = useMemo(() => {
     let result = list
+    if (from && to) result = result.filter((e) => e.date >= from && e.date <= to)
     if (month !== 'all') result = result.filter((e) => monthKeyOf(e.date) === month)
     if (category !== 'all') result = result.filter((e) => e.category === category)
     if (apiary !== 'all') result = result.filter((e) => foldLabel(e.apiary) === foldLabel(apiary))
-    return searchExpenses(result, query)
-  }, [list, month, category, apiary, query])
+    return sortExpenses(searchExpenses(result, query), sort)
+  }, [list, month, category, apiary, query, from, to, sort])
 
-  const filtersActive = query.trim() !== '' || month !== 'all' || category !== 'all' || apiary !== 'all'
+  const filtersActive = query.trim() !== '' || month !== 'all' || category !== 'all' || apiary !== 'all' || range !== null
 
   function clearFilters() {
     setQuery('')
     setMonth('all')
     setCategory('all')
     setApiary('all')
-    if (routeQuery.category || routeQuery.apiary) navigate('expenses')
+    setSort('recent')
+    if (routeQuery.category || routeQuery.apiary || routeQuery.from || routeQuery.to) navigate('expenses')
+  }
+
+  function clearRange() {
+    navigate('expenses', { category: routeQuery.category, apiary: routeQuery.apiary })
+  }
+
+  function pickMonth(next: string) {
+    setMonth(next)
+    if (range) navigate('expenses', { category: routeQuery.category, apiary: routeQuery.apiary })
   }
 
   const groups = useMemo(() => {
@@ -84,77 +99,24 @@ export function ExpensesScreen() {
         )}
       </header>
 
-      <div className="filters">
-        <div className="filters-row">
-          <div className="search-box">
-            <Search size={18} aria-hidden="true" />
-            <input
-              className="input"
-              type="search"
-              placeholder="Procurar despesas…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Procurar despesas"
-              data-testid="expenses-search"
-            />
-          </div>
-          <select
-            className="select"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-            aria-label="Filtrar por categoria"
-            data-testid="expenses-category-filter"
-          >
-            <option value="all">Todas as categorias</option>
-            {sortedCategories(categories)
-              .filter((c) => usedCategories.has(c.name) || c.name === category)
-              .map((c) => (
-                <option key={c.id} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-          </select>
-          {usedApiaries.length > 0 && (
-            <select
-              className="select"
-              value={apiary}
-              onChange={(event) => setApiary(event.target.value)}
-              aria-label="Filtrar por apiário"
-              data-testid="expenses-apiary-filter"
-            >
-              <option value="all">Todos os apiários</option>
-              {usedApiaries.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-        {months.length > 0 && (
-          <div className="chip-row" role="group" aria-label="Filtrar por mês">
-            <button
-              type="button"
-              className={`chip ${month === 'all' ? 'is-active' : ''}`}
-              onClick={() => setMonth('all')}
-              aria-pressed={month === 'all'}
-            >
-              Todos
-            </button>
-            {months.map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={`chip ${month === m ? 'is-active' : ''}`}
-                onClick={() => setMonth(m)}
-                aria-pressed={month === m}
-              >
-                {formatMonthLabel(m, true)}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <ExpenseFilters
+        query={query}
+        onQueryChange={setQuery}
+        sort={sort}
+        onSortChange={setSort}
+        category={category}
+        onCategoryChange={setCategory}
+        categories={categories}
+        usedCategories={usedCategories}
+        apiary={apiary}
+        onApiaryChange={setApiary}
+        usedApiaries={usedApiaries}
+        months={months}
+        month={month}
+        onMonthChange={pickMonth}
+        range={range}
+        onClearRange={clearRange}
+      />
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -165,7 +127,7 @@ export function ExpensesScreen() {
               : 'Experimenta outra pesquisa, mês ou categoria.'
           }
         />
-      ) : (
+      ) : sort === 'recent' ? (
         <div data-testid="expenses-groups">
           {groups.map(([day, items]) => (
             <div className="day-group" key={day}>
@@ -186,6 +148,18 @@ export function ExpensesScreen() {
                 ))}
               </div>
             </div>
+          ))}
+        </div>
+      ) : (
+        <div className="expense-list" data-testid="expenses-flat">
+          {filtered.map((expense, index) => (
+            <ExpenseRow
+              key={expense.id}
+              expense={expense}
+              categories={categories}
+              onEdit={(e) => openSheet({ editingId: e.id })}
+              index={index}
+            />
           ))}
         </div>
       )}

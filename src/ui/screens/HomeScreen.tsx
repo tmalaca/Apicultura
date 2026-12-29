@@ -1,6 +1,15 @@
 import { motion } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from 'lucide-react'
-import { byCategory, dailySeries, expensesInRange, expensesList, monthComparison, monthRange, sumTotals } from '../../core/analytics'
+import {
+  byCategory,
+  dailySeries,
+  expensesInRange,
+  expensesList,
+  monthComparison,
+  monthPace,
+  monthRange,
+  sumTotals
+} from '../../core/analytics'
 import { findCategory } from '../../core/categories'
 import { addMonths, formatLongDate, formatMonthLabel, greetingFor, monthKeyOf, todayKey } from '../../core/dates'
 import { formatEUR, roundMoney } from '../../core/money'
@@ -12,6 +21,7 @@ import { EmptyState } from '../components/EmptyState'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { HexCluster } from '../components/HexCluster'
 import { RollingNumber } from '../components/RollingNumber'
+import { hrefFor } from '../router'
 
 function monthName(monthKey: string): string {
   return formatMonthLabel(monthKey).split(' de ')[0]
@@ -46,9 +56,11 @@ export function HomeScreen() {
   const month = monthKeyOf(today)
   const previousMonth = monthName(addMonths(month, -1))
   const list = expensesList(expenses)
-  const monthList = expensesInRange(list, monthRange(month))
+  const monthBounds = monthRange(month)
+  const monthList = expensesInRange(list, monthBounds)
   const total = sumTotals(monthList)
   const comparison = monthComparison(expenses, month)
+  const pace = monthPace(expenses, month, today)
   const days = dailySeries(list, today, 14)
   const todayTotal = days[days.length - 1]?.total ?? 0
   const last14Total = roundMoney(days.reduce((acc, day) => acc + day.total, 0))
@@ -91,6 +103,11 @@ export function HomeScreen() {
               </span>
               Hoje {formatEUR(todayTotal)}
             </p>
+            {pace && (
+              <p className="ledger-pace" data-testid="month-pace">
+                Ritmo {formatEUR(pace.dailyAverage)}/dia · projeção {formatEUR(pace.projected)} no mês
+              </p>
+            )}
             <div className="ledger-chart">
               <HeroBars days={days} />
               <div className="ledger-foot">
@@ -151,7 +168,16 @@ export function HomeScreen() {
                   const category = findCategory(categories, row.category)
                   const max = breakdown[0].total
                   return (
-                    <div className="breakdown-row" key={row.category}>
+                    <a
+                      className="breakdown-row breakdown-link"
+                      key={row.category}
+                      href={hrefFor('expenses', {
+                        category: row.category,
+                        from: monthBounds.from,
+                        to: monthBounds.to
+                      })}
+                      data-testid="home-category-drill"
+                    >
                       <span className="breakdown-name">
                         <span className="breakdown-dot" style={toneStyle(category?.tone ?? 'stone')} aria-hidden="true" />
                         {row.category}
@@ -167,7 +193,7 @@ export function HomeScreen() {
                           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.08 + index * 0.06 }}
                         />
                       </div>
-                    </div>
+                    </a>
                   )
                 })}
               </div>

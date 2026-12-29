@@ -34,6 +34,7 @@ const PERIODS: Array<[Period, string]> = [
 export function AnalysisScreen() {
   const expenses = useAppStore((s) => s.expenses)
   const categories = useAppStore((s) => s.settings.categories)
+  const openSheet = useAppStore((s) => s.openSheet)
   const [period, setPeriod] = useState<Period>('month')
   const [active, setActive] = useState<string | null>(null)
 
@@ -43,6 +44,7 @@ export function AnalysisScreen() {
   const list = useMemo(() => expensesList(expenses), [expenses])
 
   const range = period === 'month' ? monthRange(month) : period === 'last' ? monthRange(addMonths(month, -1)) : period === 'year' ? yearRange(year) : null
+  const periodQuery = range ? { from: range.from, to: range.to } : {}
   const filtered = range ? expensesInRange(list, range) : list
   const summary = periodSummary(filtered)
   const byCat = useMemo(() => byCategory(filtered), [filtered])
@@ -163,7 +165,7 @@ export function AnalysisScreen() {
                 {activeCat && (
                   <a
                     className="link-btn favo-drill"
-                    href={hrefFor('expenses', { category: activeCat })}
+                    href={hrefFor('expenses', { category: activeCat, ...periodQuery })}
                     data-testid="category-drill"
                   >
                     Ver despesas de {activeCat} <ChevronRight size={14} aria-hidden="true" />
@@ -195,7 +197,7 @@ export function AnalysisScreen() {
                   <a
                     className="breakdown-row breakdown-link"
                     key={row.apiary}
-                    href={hrefFor('expenses', { apiary: row.apiary })}
+                    href={hrefFor('expenses', { apiary: row.apiary, ...periodQuery })}
                     data-testid="apiary-drill"
                   >
                     <span className="breakdown-name">
@@ -225,18 +227,25 @@ export function AnalysisScreen() {
               </div>
               <div className="mini-list">
                 {biggest.map((expense, index) => (
-                  <div className="mini-row" key={expense.id}>
+                  <button
+                    type="button"
+                    className="mini-row mini-row-btn"
+                    key={expense.id}
+                    onClick={() => openSheet({ editingId: expense.id })}
+                    aria-label={`Editar ${expense.description || expense.category}, ${formatEUR(expense.total)}`}
+                    data-testid="biggest-expense"
+                  >
                     <span className="mini-rank" aria-hidden="true">
                       {index + 1}
                     </span>
-                    <div className="mini-main">
+                    <span className="mini-main">
                       <span className="mini-title">{expense.description || expense.category}</span>
                       <span className="mini-sub">
                         {expense.category} · {formatShortDate(expense.date, true)}
                       </span>
-                    </div>
+                    </span>
                     <span className="mini-amount">{formatEUR(expense.total)}</span>
-                  </div>
+                  </button>
                 ))}
               </div>
             </section>

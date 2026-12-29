@@ -8,10 +8,12 @@ import {
   expensesList,
   honeycombShares,
   monthComparison,
+  monthPace,
   monthRange,
   monthlySeries,
   periodSummary,
   searchExpenses,
+  sortExpenses,
   sumTotals,
   topSuppliers,
   yearRange
@@ -137,6 +139,32 @@ describe('analytics', () => {
     expect(searchExpenses(expensesList(all), 'acucar').map((e) => e.id)).toEqual(['3', '1'])
     expect(searchExpenses(expensesList(all), 'agroloja')).toHaveLength(2)
     expect(searchExpenses(expensesList(all), '  ')).toHaveLength(4)
+  })
+
+  it('sorts by amount with newest-first ties and keeps recent order', () => {
+    const list = expensesList(all)
+    expect(sortExpenses(list, 'recent').map((e) => e.id)).toEqual(['3', '2', '1', '4'])
+    expect(sortExpenses(list, 'amount-desc').map((e) => e.id)).toEqual(['1', '2', '4', '3'])
+    expect(sortExpenses(list, 'amount-asc').map((e) => e.id)).toEqual(['3', '4', '2', '1'])
+    const tied = [
+      makeExpense({ id: 'old', date: '2026-12-01', total: 10 }),
+      makeExpense({ id: 'new', date: '2026-12-20', total: 10 })
+    ]
+    expect(sortExpenses(tied, 'amount-desc').map((e) => e.id)).toEqual(['new', 'old'])
+  })
+
+  it('estimates the month pace from elapsed days and projects to month end', () => {
+    expect(monthPace(all, '2026-12', '2026-12-29')).toEqual({
+      elapsedDays: 29,
+      daysInMonth: 31,
+      dailyAverage: 1.72,
+      projected: 53.45
+    })
+    expect(monthPace(all, '2026-12', '2026-12-01')).toMatchObject({ elapsedDays: 1, dailyAverage: 50, projected: 1550 })
+    expect(monthPace(all, '2026-12', '2026-12-31')).toMatchObject({ elapsedDays: 31, dailyAverage: 1.61, projected: 50 })
+    expect(monthPace(all, '2026-11', '2026-12-29')).toMatchObject({ elapsedDays: 30, projected: 12 })
+    expect(monthPace(all, '2026-12', '2026-11-30')).toBeNull()
+    expect(monthPace(all, '2026-10', '2026-12-29')).toBeNull()
   })
 
   it('distributes honeycomb cells with the largest remainder method', () => {

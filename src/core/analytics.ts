@@ -7,11 +7,25 @@ export interface PeriodRange {
   to: string
 }
 
+function compareRecent(a: Expense, b: Expense): number {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1
+  if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1
+  return a.id < b.id ? 1 : -1
+}
+
 export function expensesList(expenses: Record<string, Expense>): Expense[] {
-  return Object.values(expenses).sort((a, b) => {
-    if (a.date !== b.date) return a.date < b.date ? 1 : -1
-    if (a.createdAt !== b.createdAt) return a.createdAt < b.createdAt ? 1 : -1
-    return a.id < b.id ? 1 : -1
+  return Object.values(expenses).sort(compareRecent)
+}
+
+export type ExpenseSort = 'recent' | 'amount-desc' | 'amount-asc'
+
+/** Orders a list by date (newest first) or by amount; ties fall back to newest first. */
+export function sortExpenses(list: Expense[], order: ExpenseSort): Expense[] {
+  if (order === 'recent') return [...list].sort(compareRecent)
+  const direction = order === 'amount-desc' ? -1 : 1
+  return [...list].sort((a, b) => {
+    if (a.total !== b.total) return (a.total - b.total) * direction
+    return compareRecent(a, b)
   })
 }
 
@@ -137,6 +151,33 @@ export function monthComparison(
   const previous = sumTotals(expensesInRange(list, monthRange(addMonths(monthKey, -1))))
   const deltaPct = previous > 0 ? Math.round(((current - previous) / previous) * 100) : null
   return { current, previous, deltaPct }
+}
+
+export interface MonthPace {
+  elapsedDays: number
+  daysInMonth: number
+  dailyAverage: number
+  projected: number
+}
+
+/**
+ * Average per elapsed day and month-end projection for the month of `todayKey`.
+ * Returns null when the month has not started yet or has no spending.
+ */
+export function monthPace(expenses: Record<string, Expense>, monthKey: string, todayKey: string): MonthPace | null {
+  const from = firstDayOfMonth(monthKey)
+  const to = lastDayOfMonth(monthKey)
+  if (todayKey < from) return null
+  const total = sumTotals(expensesInRange(Object.values(expenses), { from, to }))
+  if (total <= 0) return null
+  const daysInMonth = Number(to.slice(8, 10))
+  const elapsedDays = todayKey >= to ? daysInMonth : Math.max(1, Number(todayKey.slice(8, 10)))
+  return {
+    elapsedDays,
+    daysInMonth,
+    dailyAverage: roundMoney(total / elapsedDays),
+    projected: roundMoney((total / elapsedDays) * daysInMonth)
+  }
 }
 
 export interface ApiaryTotal {

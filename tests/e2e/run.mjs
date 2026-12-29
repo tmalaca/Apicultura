@@ -268,13 +268,20 @@ try {
   await page.waitForSelector('[data-testid="expenses-screen"]')
   await page.waitForTimeout(500)
   const drilled = await text(page, '[data-testid="expenses-count"]')
-  check('a análise leva às despesas da categoria destacada (4 despesas · 121,20 €)', drilled.includes('4 despesas · 121,20 €'), drilled)
+  check(
+    'a análise leva às despesas da categoria e do mês escolhido (2 despesas · 50,90 €)',
+    drilled.includes('2 despesas · 50,90 €'),
+    drilled
+  )
   check('o filtro de categoria vem preenchido', (await page.locator('[data-testid="expenses-category-filter"]').inputValue()) === 'Açúcar')
+  const drillRange = await text(page, '[data-testid="expenses-range-chip"]')
+  check('o período da análise vem escrito no filtro (dezembro 2026)', drillRange.includes('dezembro 2026'), drillRange)
   await shot(page, '10b-drill-category-mobile-light.png')
   await page.click('[data-testid="expenses-clear-filters"]')
   await page.waitForTimeout(400)
   const cleared = await text(page, '[data-testid="expenses-count"]')
   check('limpar filtros volta a mostrar todas as despesas', cleared.includes('18 despesas'), cleared)
+  check('limpar filtros remove também o período', (await page.locator('[data-testid="expenses-range-chip"]').count()) === 0)
 
   // Google Drive connect + first upload
   console.log('\nGoogle Drive simulado · sincronização nos dois sentidos')
@@ -516,28 +523,109 @@ try {
     (await text(dpage, '[data-testid="month-total"]')).includes('220,30'),
     await text(dpage, '[data-testid="month-total"]')
   )
+  const paceText = await text(dpage, '[data-testid="month-pace"]')
+  check(
+    'início mostra o ritmo do mês (média diária e projeção)',
+    paceText.includes('7,60 €/dia') && paceText.includes('235,49 €'),
+    paceText
+  )
   await shot(dpage, '19-home-desktop-light.png')
   await dpage.screenshot({ path: resolve(shotsDir, '19b-home-desktop-light-full.png'), fullPage: true })
+  const homeDrillHref = (await dpage.locator('[data-testid="home-category-drill"]').first().getAttribute('href')) ?? ''
+  check(
+    'cada categoria do início abre as despesas desse mês',
+    homeDrillHref.includes('category=Material') &&
+      homeDrillHref.includes('from=2026-12-01') &&
+      homeDrillHref.includes('to=2026-12-31'),
+    homeDrillHref
+  )
+  await dpage.locator('[data-testid="home-category-drill"]').first().click()
+  await dpage.waitForSelector('[data-testid="expenses-screen"]')
+  await dpage.waitForTimeout(500)
+  const homeDrilled = await text(dpage, '[data-testid="expenses-count"]')
+  check(
+    'a categoria do início leva às despesas filtradas desse mês (1 despesa · 46,00 €)',
+    homeDrilled.includes('1 despesa · 46,00 €'),
+    homeDrilled
+  )
+  check(
+    'o filtro de categoria e o período vem preenchidos',
+    (await dpage.locator('[data-testid="expenses-category-filter"]').inputValue()) === 'Material' &&
+      (await text(dpage, '[data-testid="expenses-range-chip"]')).includes('dezembro 2026')
+  )
+  await dpage.click('[data-testid="expenses-clear-filters"]')
+  await dpage.waitForTimeout(400)
+  check(
+    'limpar filtros tira categoria e período',
+    (await dpage.locator('[data-testid="expenses-range-chip"]').count()) === 0 &&
+      (await text(dpage, '[data-testid="expenses-count"]')).includes('16 despesas')
+  )
   await dpage.click('[data-testid="nav-expenses"]')
   await dpage.waitForSelector('[data-testid="expenses-screen"]')
   await dpage.waitForTimeout(600)
   await shot(dpage, '20-expenses-desktop-light.png')
+  await dpage.selectOption('[data-testid="expenses-sort"]', 'amount-desc')
+  await dpage.waitForTimeout(500)
+  const topExpense = await text(dpage, '[data-testid="expense-row"]')
+  check(
+    'ordenar por maior valor põe a despesa mais cara primeiro (Fato de apicultor, 68,00 €)',
+    topExpense.includes('Fato de apicultor') && topExpense.includes('68,00 €'),
+    topExpense
+  )
+  await dpage.selectOption('[data-testid="expenses-sort"]', 'amount-asc')
+  await dpage.waitForTimeout(400)
+  const cheapExpense = await text(dpage, '[data-testid="expense-row"]')
+  check('ordenar por menor valor põe a mais barata primeiro (Ácido oxálico, 12,00 €)', cheapExpense.includes('Ácido oxálico') && cheapExpense.includes('12,00 €'), cheapExpense)
+  await dpage.selectOption('[data-testid="expenses-sort"]', 'recent')
+  await dpage.waitForTimeout(300)
   await dpage.click('[data-testid="nav-analysis"]')
   await dpage.waitForSelector('[data-testid="analysis-screen"]')
   await dpage.waitForTimeout(1500)
   await shot(dpage, '21-analysis-desktop-light.png')
   await dpage.screenshot({ path: resolve(shotsDir, '21b-analysis-desktop-light-full.png'), fullPage: true })
+  await dpage.locator('[data-testid="biggest-expense"]').first().click()
+  await dpage.waitForSelector('[data-testid="expense-sheet"]')
+  await dpage.waitForTimeout(400)
+  check(
+    'tocar numa das maiores despesas abre a edição',
+    (await text(dpage, '[data-testid="expense-sheet"]')).includes('Editar despesa')
+  )
+  await dpage.keyboard.press('Escape')
+  await dpage.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await dpage.click('[data-testid="period-last"]')
+  await dpage.waitForTimeout(700)
+  const lastTotal = await text(dpage, '[data-testid="analysis-total"]')
+  check('a análise do mês passado soma 95,30 €', lastTotal.includes('95,30'), lastTotal)
+  await dpage.locator('[data-testid="apiary-drill"]').first().click()
+  await dpage.waitForSelector('[data-testid="expenses-screen"]')
+  await dpage.waitForTimeout(500)
+  const drilledLast = await text(dpage, '[data-testid="expenses-count"]')
+  check(
+    'gastos por apiário levam às despesas do período escolhido (3 despesas · 60,30 €)',
+    drilledLast.includes('3 despesas · 60,30 €'),
+    drilledLast
+  )
+  const lastRange = await text(dpage, '[data-testid="expenses-range-chip"]')
+  check('o período do mês passado vem escrito no filtro (novembro 2026)', lastRange.includes('novembro 2026'), lastRange)
+  await shot(dpage, '21c-drill-apiary-desktop-light.png')
+  await dpage.click('[data-testid="expenses-clear-filters"]')
+  await dpage.waitForTimeout(400)
+  await dpage.click('[data-testid="nav-analysis"]')
+  await dpage.waitForSelector('[data-testid="analysis-screen"]')
+  await dpage.waitForTimeout(500)
+  await dpage.click('[data-testid="period-all"]')
+  await dpage.waitForTimeout(500)
   await dpage.locator('[data-testid="apiary-drill"]').first().click()
   await dpage.waitForSelector('[data-testid="expenses-screen"]')
   await dpage.waitForTimeout(500)
   const drilledApiary = await text(dpage, '[data-testid="expenses-count"]')
   check(
-    'gastos por apiário levam às despesas desse apiário (14 despesas · 422,40 €)',
+    'em "Tudo", gastos por apiário levam às 14 despesas desse apiário (422,40 €)',
     drilledApiary.includes('14 despesas · 422,40 €'),
     drilledApiary
   )
   check('o filtro de apiário vem preenchido', (await dpage.locator('[data-testid="expenses-apiary-filter"]').inputValue()) === 'Serra')
-  await shot(dpage, '21c-drill-apiary-desktop-light.png')
+  check('sem período escolhido não há filtro de período', (await dpage.locator('[data-testid="expenses-range-chip"]').count()) === 0)
   await dpage.click('[data-testid="expenses-clear-filters"]')
   await dpage.waitForTimeout(300)
   await dpage.click('[data-testid="nav-settings"]')

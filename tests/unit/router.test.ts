@@ -19,4 +19,13 @@ describe('router', () => {
     expect(parseHash('#/despesas?category=%20&apiary=')).toEqual({ route: 'expenses', query: {} })
     expect(hrefFor('home', {})).toBe('#/')
   })
+
+  it('carries a valid from/to period and drops broken ranges', () => {
+    const href = hrefFor('expenses', { category: 'Açúcar', from: '2026-12-01', to: '2026-12-31' })
+    expect(queryFromHash(href)).toEqual({ category: 'Açúcar', from: '2026-12-01', to: '2026-12-31' })
+    expect(parseHash('#/despesas?from=2026-12-31&to=2026-12-01').query).toEqual({})
+    expect(parseHash('#/despesas?from=2026-02-30&to=2026-03-01').query).toEqual({})
+    expect(parseHash('#/despesas?from=2026-12-01').query).toEqual({})
+    expect(hrefFor('expenses', { from: '2026-12-01' })).toBe('#/despesas')
+  })
 })

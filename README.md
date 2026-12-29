@@ -31,8 +31,11 @@ vivem no dispositivo e no ficheiro do dono.
   - Sem rede, as alterações ficam em fila e sincronizam quando a rede volta.
 - **Análise**: "Favo de gastos" com 37 hexágonos proporcionais por categoria, totais do período (mês, mês passado,
   ano, tudo), gráfico dos últimos 12 meses, gastos por apiário (quando preenchido), maiores despesas e fornecedores.
-  Toca numa categoria (destaca) e em «Ver despesas de …», ou num apiário, para abrires a lista já filtrada; em
-  Despesas há filtro por apiário e «Limpar filtros».
+  Toca numa categoria (destaca) e em «Ver despesas de …», ou num apiário, para abrires a lista já filtrada com o
+  período escolhido; toca numa das maiores despesas para a editares. Em Despesas há filtro por apiário, ordenação
+  (mais recentes, maior valor, menor valor), o período ativo como chip removível e «Limpar filtros».
+- **Início com ritmo do mês**: além do total do mês e da comparação com o mês anterior, mostra a média diária e a
+  projeção até ao fim do mês; cada categoria de «Este mês por categoria» abre as despesas desse mês já filtradas.
 - **Atalhos no computador**: `N` abre uma nova despesa, `/` vai para Despesas com a pesquisa focada; `Esc` fecha o
   formulário. Os diálogos prendem o foco, têm nome acessível e devolvem o foco ao botão que os abriu.
 - **Design próprio ("Favo, edição de campo")**: papel com trama de favo, tinta, mel e pinho; contornos e sombra
