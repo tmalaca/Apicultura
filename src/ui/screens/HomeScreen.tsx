@@ -1,0 +1,172 @@
+import { motion } from 'motion/react'
+import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from 'lucide-react'
+import { byCategory, dailySeries, expensesInRange, expensesList, monthComparison, monthRange, sumTotals } from '../../core/analytics'
+import { findCategory } from '../../core/categories'
+import { addMonths, formatLongDate, formatMonthLabel, greetingFor, monthKeyOf, todayKey } from '../../core/dates'
+import { formatEUR } from '../../core/money'
+import { useAppStore } from '../../state/store'
+import { HeroBars } from '../components/Charts'
+import { toneStyle } from '../components/CategoryIcon'
+import { Counter } from '../components/Counter'
+import { EmptyState } from '../components/EmptyState'
+import { ExpenseRow } from '../components/ExpenseRow'
+import { HexCluster } from '../components/HexCluster'
+
+function monthName(monthKey: string): string {
+  return formatMonthLabel(monthKey).split(' de ')[0]
+}
+
+function DeltaBadge({ delta, previousMonth }: { delta: number | null; previousMonth: string }) {
+  if (delta === null) return null
+  if (delta === 0) {
+    return (
+      <span className="hero-delta" data-testid="hero-delta">
+        <Minus size={14} aria-hidden="true" />
+        Igual a {previousMonth}
+      </span>
+    )
+  }
+  const down = delta < 0
+  return (
+    <span className={`hero-delta ${down ? 'is-down' : 'is-up'}`} data-testid="hero-delta">
+      {down ? <ArrowDownRight size={14} aria-hidden="true" /> : <ArrowUpRight size={14} aria-hidden="true" />}
+      {Math.abs(delta)}% vs. {previousMonth}
+    </span>
+  )
+}
+
+export function HomeScreen() {
+  const expenses = useAppStore((s) => s.expenses)
+  const categories = useAppStore((s) => s.settings.categories)
+  const openSheet = useAppStore((s) => s.openSheet)
+
+  const now = new Date()
+  const today = todayKey(now)
+  const month = monthKeyOf(today)
+  const previousMonth = monthName(addMonths(month, -1))
+  const list = expensesList(expenses)
+  const monthList = expensesInRange(list, monthRange(month))
+  const total = sumTotals(monthList)
+  const comparison = monthComparison(expenses, month)
+  const days = dailySeries(list, today, 14)
+  const todayTotal = days[days.length - 1]?.total ?? 0
+  const recent = list.slice(0, 5)
+  const breakdown = byCategory(monthList).slice(0, 4)
+  const longDate = formatLongDate(today)
+  const dateLine = longDate.charAt(0).toUpperCase() + longDate.slice(1)
+
+  return (
+    <div className="page" data-testid="home-screen">
+      <header className="home-head">
+        <div>
+          <h1 className="home-greeting">{greetingFor(now)}</h1>
+          <p className="home-date">{dateLine}</p>
+        </div>
+      </header>
+
+      <div className="home-grid">
+        <section className="home-hero">
+          <motion.div
+            className="hero-panel"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="hero-top">
+              <p className="hero-label">Este mês · {formatMonthLabel(month, true)}</p>
+              <DeltaBadge delta={comparison.deltaPct} previousMonth={previousMonth} />
+            </div>
+            <p className="hero-amount" data-testid="month-total">
+              <Counter value={total} format={formatEUR} />
+            </p>
+            <p className="hero-sub">
+              {monthList.length === 0
+                ? 'Ainda sem despesas este mês'
+                : `${monthList.length} ${monthList.length === 1 ? 'despesa registada' : 'despesas registadas'}`}
+            </p>
+            <div className="hero-chart">
+              <HeroBars days={days} />
+              <div className="hero-foot">
+                <span>Últimos 14 dias</span>
+                <span>Hoje: {formatEUR(todayTotal)}</span>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        <section className="home-quick">
+          <div className="section-head">
+            <h2 className="section-title">Adicionar rápido</h2>
+          </div>
+          <div className="quick-stage">
+            <HexCluster categories={categories} onPick={(name) => openSheet({ category: name })} onMore={() => openSheet()} />
+            <p className="quick-hint">Toca numa categoria e escreve só o valor.</p>
+          </div>
+        </section>
+
+        <section className="home-recent">
+          <div className="section-head">
+            <h2 className="section-title">Últimas despesas</h2>
+            {list.length > 3 && (
+              <a className="link-btn" href="#/despesas">
+                Ver todas <ChevronRight size={14} aria-hidden="true" />
+              </a>
+            )}
+          </div>
+          {recent.length === 0 ? (
+            <EmptyState title="Ainda não há despesas" text="Toca em Açúcar ou no botão + para registar a primeira." />
+          ) : (
+            <div className="expense-list" data-testid="recent-list">
+              {recent.map((expense, index) => (
+                <ExpenseRow
+                  key={expense.id}
+                  expense={expense}
+                  categories={categories}
+                  onEdit={(e) => openSheet({ editingId: e.id })}
+                  index={index}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="home-breakdown">
+          {breakdown.length > 0 && (
+            <>
+              <div className="section-head">
+                <h2 className="section-title">Este mês por categoria</h2>
+                <a className="link-btn" href="#/analise">
+                  Ver análise <ChevronRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+              <div className="breakdown-list">
+                {breakdown.map((row, index) => {
+                  const category = findCategory(categories, row.category)
+                  const max = breakdown[0].total
+                  return (
+                    <div className="breakdown-row" key={row.category}>
+                      <span className="breakdown-name">
+                        <span className="breakdown-dot" style={toneStyle(category?.tone ?? 'stone')} aria-hidden="true" />
+                        {row.category}
+                      </span>
+                      <span className="breakdown-amount">{formatEUR(row.total)}</span>
+                      <div className="breakdown-track">
+                        <motion.div
+                          className="breakdown-fill"
+                          style={{ ...toneStyle(category?.tone ?? 'stone'), width: `${(row.total / max) * 100}%` }}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.08 + index * 0.06 }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,15 @@
+import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/dm-sans'
+import './ui/styles/tokens.css'
+import './ui/styles/base.css'
+import './ui/styles/components.css'
+import './ui/styles/screens.css'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { App } from './ui/App'
+
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+)

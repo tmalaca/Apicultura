@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ensure Homebrew / nvm Node binaries are reachable from GUI git clients.
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+cd "$(dirname "$0")/.."
+
+# Fast headless gate (<15 s): types, unit tests and architecture ratchet.
+npm run check

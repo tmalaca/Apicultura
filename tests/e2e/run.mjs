@@ -1,0 +1,491 @@
+// Headless end-to-end verification of Favo: quick-add, edit, delete/undo, import,
+// local export, full two-way sync against a simulated Google Drive, offline queue,
+// dark theme, desktop layout, reduced motion, and visual screenshots.
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+import { mkdir } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { MockDrive, editStoredWorkbook, installGoogleMocks, readExpenseRows, readWorkbook } from './mockDrive.mjs'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const shotsDir = resolve(root, 'verification')
+await mkdir(shotsDir, { recursive: true })
+const PORT = Number(process.env.E2E_PORT || 4174)
+const BASE = `http://localhost:${PORT}/Apicultura/`
+const FIXTURE = resolve(shotsDir, 'despesas-exemplo.xlsx')
+const FILE_NAME = 'Favo - Despesas.xlsx'
+const FIXED_TIME = new Date('2026-12-29T15:00:00.000Z')
+
+const delay = (ms) => new Promise((r) => setTimeout(r, ms))
+let failed = 0
+function check(name, condition, detail = '') {
+  if (condition) {
+    console.log(`  ok  ${name}`)
+  } else {
+    failed += 1
+    console.error(`FAIL  ${name}${detail ? ` — ${detail}` : ''}`)
+  }
+}
+async function waitFor(fn, { timeout = 15000, interval = 150, label = 'condição' } = {}) {
+  const start = Date.now()
+  let last
+  while (Date.now() - start < timeout) {
+    try {
+      last = await fn()
+      if (last) return last
+    } catch (error) {
+      last = error
+    }
+    await delay(interval)
+  }
+  throw new Error(`Tempo esgotado à espera de ${label}: ${last instanceof Error ? last.message : JSON.stringify(last)}`)
+}
+
+let server = null
+if (!process.env.E2E_NO_SERVER) {
+  server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], {
+    cwd: root,
+    stdio: 'ignore',
+    detached: false
+  })
+  await waitFor(
+    async () => {
+      try {
+        const response = await fetch(BASE)
+        return response.ok
+      } catch {
+        return false
+      }
+    },
+    { timeout: 30000, label: 'servidor de pré-visualização' }
+  )
+}
+
+const browser = await chromium.launch({ headless: true })
+const errors = []
+function track(page, label) {
+  page.on('pageerror', (error) => errors.push(`[${label}] pageerror: ${error.message}`))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`[${label}] console.error: ${message.text()}`)
+  })
+}
+async function openApp(context, label) {
+  const page = await context.newPage()
+  track(page, label)
+  await page.clock.install({ time: FIXED_TIME })
+  await page.goto(BASE, { waitUntil: 'networkidle' })
+  return page
+}
+async function shot(page, name) {
+  await page.screenshot({ path: resolve(shotsDir, name) })
+}
+const text = async (page, selector) => ((await page.locator(selector).first().textContent()) ?? '').replace(/\s+/g, ' ').trim()
+const chipKind = (page) => page.locator('[data-testid="sync-chip"]').first().getAttribute('data-sync-kind')
+
+async function addViaQuick(page, { testid, amount, description, quantity }) {
+  await page.locator(`[data-testid="quick-${testid}"]`).click()
+  await page.waitForSelector('[data-testid="expense-sheet"]')
+  await page.waitForTimeout(450)
+  await page.fill('[data-testid="amount-input"]', amount)
+  if (quantity) await page.getByRole('button', { name: quantity, exact: true }).click()
+  if (description) await page.fill('[data-testid="description-input"]', description)
+  await page.click('[data-testid="save-expense"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+}
+
+async function addViaFab(page, { categoryId, amount, description }) {
+  await page.click('[data-testid="fab-new"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]')
+  await page.waitForTimeout(450)
+  await page.waitForSelector(`[data-testid="cat-pick-${categoryId}"]`)
+  await page.click(`[data-testid="cat-pick-${categoryId}"]`)
+  await page.fill('[data-testid="amount-input"]', amount)
+  if (description) await page.fill('[data-testid="description-input"]', description)
+  await page.click('[data-testid="save-expense"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+}
+
+const driveRows = async (file) => readExpenseRows(await readWorkbook(file.bytes)).rows.map((r) => r.values)
+
+try {
+  // ---------------------------------------------------------------- mobile, light
+  console.log('\nTelemóvel (390×844) · verificações funcionais')
+  const mobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    locale: 'pt-PT',
+    timezoneId: 'Europe/Lisbon'
+  })
+  const drive = new MockDrive()
+  await installGoogleMocks(mobile, drive)
+  const page = await openApp(mobile, 'mobile')
+
+  await page.waitForSelector('[data-testid="onboarding"]')
+  await page.waitForTimeout(900)
+  await shot(page, '01-onboarding-mobile-light.png')
+  await page.click('[data-testid="onboarding-start"]')
+  await page.waitForSelector('[data-testid="home-screen"]')
+  await page.waitForTimeout(1100)
+  check('onboarding fecha e o início aparece', (await page.locator('[data-testid="onboarding"]').count()) === 0)
+  await shot(page, '02-home-empty-mobile-light.png')
+
+  await addViaQuick(page, { testid: 'acucar', amount: '25,50', description: 'Saco de açúcar 25 kg' })
+  await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('25,50'))
+  check('atalho Açúcar guarda 25,50 € e atualiza o total do mês', true)
+  check('despesa aparece em Últimas despesas', (await page.locator('[data-testid="recent-list"] [data-testid="expense-row"]').count()) === 1)
+  await page.waitForTimeout(700)
+  await shot(page, '03-home-one-mobile-light.png')
+
+  await page.locator('[data-testid="recent-list"] [data-testid="expense-row"]').first().click()
+  await page.waitForSelector('[data-testid="expense-sheet"]')
+  await page.waitForTimeout(450)
+  await page.fill('[data-testid="amount-input"]', '26,00')
+  await page.click('[data-testid="save-expense"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('26,00'))
+  check('editar uma despesa existente atualiza o total (26,00 €)', true)
+
+  await page.click('[data-testid="fab-new"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]')
+  await page.waitForTimeout(450)
+  await page.click('[data-testid="save-expense"]')
+  check('guardar sem categoria mostra erro de validação', (await text(page, '[data-testid="expense-error"]')).includes('categoria'))
+  await shot(page, '04-sheet-validation-mobile-light.png')
+  await page.waitForSelector('[data-testid="cat-pick-cera"]')
+  await page.click('[data-testid="cat-pick-cera"]')
+  await page.fill('[data-testid="amount-input"]', '12')
+  await page.fill('[data-testid="description-input"]', 'Lâminas de cera')
+  await page.waitForTimeout(250)
+  await shot(page, '05-sheet-mobile-light.png')
+  await page.click('[data-testid="save-expense"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('38,00'))
+  check('nova despesa pelo botão + (Cera, 12 €) soma ao total (38,00 €)', true)
+
+  await page.getByRole('button', { name: /Editar Lâminas de cera/ }).click()
+  await page.waitForSelector('[data-testid="expense-sheet"]')
+  await page.waitForTimeout(400)
+  await page.click('[data-testid="delete-expense"]')
+  await page.click('[data-testid="confirm-delete"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await page.waitForSelector('[data-testid="toast"]')
+  const deleteToast = ((await page.locator('[data-testid="toast"]').last().textContent()) ?? '').replace(/\s+/g, ' ').trim()
+  check('apagar mostra toast com "Anular"', deleteToast.includes('Despesa apagada') && deleteToast.includes('Anular'), deleteToast)
+  await page.getByRole('button', { name: 'Anular' }).click()
+  await page.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('38,00'))
+  check('Anular repõe a despesa apagada (total volta a 38,00 €)', true)
+
+  await page.click('[data-testid="tab-expenses"]')
+  await page.waitForSelector('[data-testid="expenses-screen"]')
+  await page.waitForTimeout(600)
+  check(
+    'lista mostra 2 despesas e 38,00 €',
+    (await text(page, '[data-testid="expenses-count"]')).includes('2 despesas · 38,00 €'),
+    await text(page, '[data-testid="expenses-count"]')
+  )
+  await shot(page, '06-expenses-mobile-light.png')
+  await page.fill('[data-testid="expenses-search"]', 'cera')
+  await page.waitForTimeout(350)
+  check('pesquisa filtra por descrição', (await page.locator('[data-testid="expense-row"]').count()) === 1)
+  await page.fill('[data-testid="expenses-search"]', '')
+
+  // Import an arbitrary Excel
+  await page.click('[data-testid="tab-settings"]')
+  await page.waitForSelector('[data-testid="settings-screen"]')
+  await page.waitForTimeout(500)
+  await shot(page, '07-settings-mobile-light.png')
+  await page.click('[data-testid="open-import"]')
+  await page.waitForSelector('[data-testid="import-dialog"]')
+  await page.setInputFiles('[data-testid="import-file-input"]', FIXTURE)
+  await page.waitForSelector('[data-testid="import-summary"]')
+  await page.waitForTimeout(300)
+  const summary = await text(page, '[data-testid="import-summary"]')
+  check('import deteta 16 despesas e a categoria nova Pólen', summary.includes('16 despesas prontas a importar') && summary.includes('Pólen'), summary)
+  check(
+    'mapeamento automático escolhe Data, Categoria e Valor',
+    (await page.locator('[data-testid="import-map-date"]').inputValue()) === '0' &&
+      (await page.locator('[data-testid="import-map-category"]').inputValue()) === '1' &&
+      (await page.locator('[data-testid="import-map-total"]').inputValue()) === '5'
+  )
+  await shot(page, '08-import-dialog-mobile-light.png')
+  await page.click('[data-testid="import-confirm"]')
+  await page.waitForSelector('[data-testid="import-dialog"]', { state: 'detached' })
+  await waitFor(async () => (await page.locator('[data-testid="toast"]').last().textContent())?.includes('16 despesas importadas'), {
+    label: 'toast da importação'
+  })
+  check('toast confirma "16 despesas importadas"', true)
+  check(
+    'categoria nova Pólen aparece nas categorias',
+    (await page.locator('[data-testid="settings-categories"] .cat-row-name', { hasText: 'Pólen' }).count()) === 1
+  )
+  await page.waitForTimeout(4600) // let the toast leave before the clean captures
+  await page.click('[data-testid="tab-expenses"]')
+  await page.waitForSelector('[data-testid="expenses-screen"]')
+  await page.waitForTimeout(700)
+  const countText = await text(page, '[data-testid="expenses-count"]')
+  check('lista passa a ter 18 despesas e 525,10 €', countText.includes('18 despesas · 525,10 €'), countText)
+
+  await page.click('[data-testid="tab-analysis"]')
+  await page.waitForSelector('[data-testid="analysis-screen"]')
+  await page.waitForTimeout(1500)
+  const analysisTotal = await text(page, '[data-testid="analysis-total"]')
+  check('análise de dezembro soma 258,30 €', analysisTotal.includes('258,30'), analysisTotal)
+  await shot(page, '09-analysis-mobile-light.png')
+  await page.locator('.legend-row').first().click()
+  await page.waitForTimeout(500)
+  await shot(page, '10-analysis-highlight-mobile-light.png')
+  await page.locator('.legend-row').first().click()
+
+  // Google Drive connect + first upload
+  console.log('\nGoogle Drive simulado · sincronização nos dois sentidos')
+  await page.click('[data-testid="tab-settings"]')
+  await page.waitForSelector('[data-testid="settings-screen"]')
+  await page.fill('[data-testid="client-id-input"]', 'test-client.apps.googleusercontent.com')
+  await page.click('[data-testid="client-id-save"]')
+  await page.waitForSelector('[data-testid="connect-drive"]:not([disabled])')
+  await page.click('[data-testid="connect-drive"]')
+  await page.waitForSelector('[data-testid="drive-email"]')
+  await waitFor(() => drive.fileNamed(FILE_NAME), { label: 'criação do ficheiro no Drive' })
+  const file = drive.fileNamed(FILE_NAME)
+  check(
+    'ligar ao Google Drive cria "Favo - Despesas.xlsx" e mostra a conta ligada',
+    (await text(page, '[data-testid="drive-email"]')) === 'apicultora@example.com',
+    await text(page, '[data-testid="drive-email"]')
+  )
+  check('o ficheiro enviado é um .xlsx válido', file.bytes.subarray(0, 2).toString() === 'PK')
+  const uploaded = await readWorkbook(file.bytes)
+  const parsedUpload = readExpenseRows(uploaded)
+  check('o Excel no Drive tem as 18 despesas', parsedUpload.rows.length === 18, `linhas=${parsedUpload.rows.length}`)
+  check(
+    'o Excel traz as folhas Resumo, Categorias e Instruções',
+    ['Despesas', 'Resumo', 'Categorias', 'Instruções'].every((name) => uploaded.getWorksheet(name))
+  )
+  check('a folha Resumo tem fórmulas SUMIFS vivas', JSON.stringify(uploaded.getWorksheet('Resumo').getCell('B5').value).includes('SUMIFS'))
+  check('o Excel tem a despesa local "Lâminas de cera"', parsedUpload.rows.some((r) => r.values['Descrição'] === 'Lâminas de cera'))
+  await waitFor(async () => (await chipKind(page)) === 'synced', { label: 'chip "Em dia"' })
+  await page.waitForTimeout(4600)
+  await shot(page, '11-settings-drive-mobile-light.png')
+
+  // Edit in Excel: change a total and append a row without ID
+  file.bytes = await editStoredWorkbook(file, (sheet) => {
+    let target = 0
+    sheet.eachRow((row, n) => {
+      if (n > 1 && row.getCell(4).value === 'Saco de açúcar 25 kg' && row.getCell(8).value === 24.9) target = n
+    })
+    if (target === 0) throw new Error('linha da fixture não encontrada no Excel do Drive')
+    sheet.getCell(`H${target}`).value = 29.9
+    const r = sheet.rowCount + 1
+    sheet.getCell(`B${r}`).value = new Date(Date.UTC(2026, 11, 27))
+    sheet.getCell(`B${r}`).numFmt = 'dd/mm/yyyy'
+    sheet.getCell(`C${r}`).value = 'Pólen'
+    sheet.getCell(`D${r}`).value = 'Cera de opérculo'
+    sheet.getCell(`H${r}`).value = 13.5
+  })
+  drive.bumpModifiedTime(file)
+  const beforePull = drive.requests.length
+  await page.click('[data-testid="sync-chip"]')
+  await waitFor(() => drive.requests.slice(beforePull).some((r) => r.includes('alt=media')), { label: 'download após edição no Excel' })
+  await waitFor(async () => (await chipKind(page)) === 'synced', { label: 'fim da sincronização de leitura' })
+  await page.waitForTimeout(900)
+  await page.click('[data-testid="tab-expenses"]')
+  await page.waitForSelector('[data-testid="expenses-screen"]')
+  await page.waitForTimeout(600)
+  const afterPull = await text(page, '[data-testid="expenses-count"]')
+  check('edição e linha nova no Excel entram na app (19 despesas · 543,60 €)', afterPull.includes('19 despesas · 543,60 €'), afterPull)
+  await page.fill('[data-testid="expenses-search"]', 'opérculo')
+  await page.waitForTimeout(400)
+  check('a linha nova "Cera de opérculo" aparece com 13,50 €', (await text(page, '[data-testid="expense-row"]')).includes('13,50 €'))
+  await page.fill('[data-testid="expenses-search"]', '')
+  await page.waitForTimeout(300)
+  const rowsAfterPull = await driveRows(file)
+  const editedRow = rowsAfterPull.find((r) => r['Descrição'] === 'Saco de açúcar 25 kg' && r['Total (€)'] === 29.9)
+  const newRow = rowsAfterPull.find((r) => r['Descrição'] === 'Cera de opérculo')
+  check('a alteração de total no Excel (29,90 €) ficou refletida e com ID', Boolean(editedRow && editedRow.ID))
+  check('a linha acrescentada à mão recebeu um ID no Excel', Boolean(newRow && typeof newRow.ID === 'string' && newRow.ID.length > 10), JSON.stringify(newRow?.ID))
+  check(
+    'linha manual ficou com a categoria Pólen e total 13,5',
+    newRow?.['Categoria'] === 'Pólen' && newRow?.['Total (€)'] === 13.5
+  )
+
+  // Local add → auto sync to Drive
+  await page.click('[data-testid="tab-home"]')
+  await page.waitForSelector('[data-testid="home-screen"]')
+  await page.waitForTimeout(500)
+  await addViaQuick(page, { testid: 'material', amount: '7,25', description: 'Arame galvanizado' })
+  await waitFor(async () => (await driveRows(file)).some((r) => r['Descrição'] === 'Arame galvanizado'), { label: 'envio automático para o Drive' })
+  check('registo no telemóvel chega sozinho ao Excel no Drive (7,25 €)', true)
+  const pushed = (await driveRows(file)).find((r) => r['Descrição'] === 'Arame galvanizado')
+  check('a linha enviada leva ID, categoria Material e total 7,25', Boolean(pushed?.ID) && pushed?.['Categoria'] === 'Material' && pushed?.['Total (€)'] === 7.25)
+  await waitFor(async () => (await chipKind(page)) === 'synced', { label: 'chip "Em dia" após envio' })
+
+  // Local delete → removed from Drive
+  await page.click('[data-testid="tab-expenses"]')
+  await page.waitForSelector('[data-testid="expenses-screen"]')
+  await page.waitForTimeout(400)
+  await page.fill('[data-testid="expenses-search"]', 'arame')
+  await page.waitForTimeout(350)
+  await page.getByRole('button', { name: /Editar Arame galvanizado/ }).click()
+  await page.waitForSelector('[data-testid="expense-sheet"]')
+  await page.waitForTimeout(400)
+  await page.click('[data-testid="delete-expense"]')
+  await page.click('[data-testid="confirm-delete"]')
+  await page.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await waitFor(async () => !(await driveRows(file)).some((r) => r['Descrição'] === 'Arame galvanizado'), { label: 'remoção no Excel do Drive' })
+  check('apagar no telemóvel remove a linha do Excel no Drive', true)
+  await waitFor(async () => (await chipKind(page)) === 'synced', { label: 'chip "Em dia" após apagar' })
+  await page.fill('[data-testid="expenses-search"]', '')
+  await page.waitForTimeout(300)
+
+  // Offline queue
+  console.log('\nSem rede · fila offline')
+  await mobile.setOffline(true)
+  await waitFor(async () => (await chipKind(page)) === 'offline', { label: 'chip offline' })
+  check('sem rede o chip mostra "Sem rede"', (await text(page, '[data-testid="sync-chip"]')).includes('Sem rede'))
+  await page.click('[data-testid="tab-home"]')
+  await page.waitForSelector('[data-testid="home-screen"]')
+  await page.waitForTimeout(450)
+  await addViaFab(page, { categoryId: 'outros', amount: '5,00', description: 'Teste offline' })
+  await waitFor(async () => (await chipKind(page)) === 'offline', { label: 'chip offline com pendentes' })
+  const offlineChip = await text(page, '[data-testid="sync-chip"]')
+  check('registo offline fica pendente no chip', offlineChip.includes('por sincronizar'), offlineChip)
+  await page.waitForTimeout(600)
+  await shot(page, '12-home-offline-mobile-light.png')
+  await mobile.setOffline(false)
+  await waitFor(async () => (await driveRows(file)).some((r) => r['Descrição'] === 'Teste offline'), { label: 'envio ao voltar a rede' })
+  check('ao voltar a rede sincroniza sozinho a despesa offline', true)
+  await waitFor(async () => (await chipKind(page)) === 'synced', { label: 'chip "Em dia" depois do offline' })
+
+  // Dark theme screenshots (mobile)
+  await page.click('[data-testid="tab-settings"]')
+  await page.waitForSelector('[data-testid="settings-screen"]')
+  await page.click('[data-testid="theme-night"]')
+  await page.waitForTimeout(500)
+  check('tema Noite aplica data-theme="night"', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'night')
+  await shot(page, '13-settings-mobile-dark.png')
+  await page.click('[data-testid="tab-home"]')
+  await page.waitForSelector('[data-testid="home-screen"]')
+  await page.waitForTimeout(1400)
+  await shot(page, '14-home-mobile-dark.png')
+  await page.click('[data-testid="tab-analysis"]')
+  await page.waitForSelector('[data-testid="analysis-screen"]')
+  await page.waitForTimeout(1500)
+  await shot(page, '15-analysis-mobile-dark.png')
+  await page.click('[data-testid="tab-settings"]')
+  await page.waitForSelector('[data-testid="settings-screen"]')
+  await page.click('[data-testid="theme-day"]')
+  await page.waitForTimeout(300)
+  await mobile.close()
+
+  // ---------------------------------------------------------------- desktop, light
+  console.log('\nComputador (1440×900) · verificações visuais')
+  const desktop = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+    locale: 'pt-PT',
+    timezoneId: 'Europe/Lisbon'
+  })
+  const dpage = await openApp(desktop, 'desktop')
+  await dpage.waitForSelector('[data-testid="onboarding"]')
+  await dpage.waitForTimeout(800)
+  await dpage.click('[data-testid="onboarding-start"]')
+  await dpage.waitForSelector('[data-testid="home-screen"]')
+  await dpage.waitForTimeout(700)
+  await shot(dpage, '16-home-empty-desktop-light.png')
+  await dpage.click('[data-testid="sidebar-new"]')
+  await dpage.waitForSelector('[data-testid="expense-sheet"]')
+  await dpage.waitForTimeout(500)
+  await dpage.waitForSelector('[data-testid="cat-pick-acucar"]')
+  await dpage.click('[data-testid="cat-pick-acucar"]')
+  await dpage.fill('[data-testid="amount-input"]', '24,90')
+  await dpage.fill('[data-testid="description-input"]', 'Saco de açúcar 25 kg')
+  await dpage.waitForTimeout(300)
+  await shot(dpage, '17-sheet-desktop-light.png')
+  await dpage.keyboard.press('Escape')
+  await dpage.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  check('Escape fecha o formulário no computador', true)
+
+  await dpage.click('[data-testid="nav-settings"]')
+  await dpage.waitForSelector('[data-testid="settings-screen"]')
+  await dpage.click('[data-testid="open-import"]')
+  await dpage.waitForSelector('[data-testid="import-dialog"]')
+  await dpage.setInputFiles('[data-testid="import-file-input"]', FIXTURE)
+  await dpage.waitForSelector('[data-testid="import-summary"]')
+  await dpage.waitForTimeout(500)
+  await shot(dpage, '18-import-dialog-desktop-light.png')
+  await dpage.click('[data-testid="import-confirm"]')
+  await dpage.waitForSelector('[data-testid="import-dialog"]', { state: 'detached' })
+  await dpage.waitForTimeout(4600)
+  await dpage.click('[data-testid="nav-home"]')
+  await dpage.waitForSelector('[data-testid="home-screen"]')
+  await dpage.waitForTimeout(1500)
+  check(
+    'início no computador mostra o total de dezembro (220,30 €)',
+    (await text(dpage, '[data-testid="month-total"]')).includes('220,30'),
+    await text(dpage, '[data-testid="month-total"]')
+  )
+  await shot(dpage, '19-home-desktop-light.png')
+  await dpage.screenshot({ path: resolve(shotsDir, '19b-home-desktop-light-full.png'), fullPage: true })
+  await dpage.click('[data-testid="nav-expenses"]')
+  await dpage.waitForSelector('[data-testid="expenses-screen"]')
+  await dpage.waitForTimeout(600)
+  await shot(dpage, '20-expenses-desktop-light.png')
+  await dpage.click('[data-testid="nav-analysis"]')
+  await dpage.waitForSelector('[data-testid="analysis-screen"]')
+  await dpage.waitForTimeout(1500)
+  await shot(dpage, '21-analysis-desktop-light.png')
+  await dpage.screenshot({ path: resolve(shotsDir, '21b-analysis-desktop-light-full.png'), fullPage: true })
+  await dpage.click('[data-testid="nav-settings"]')
+  await dpage.waitForSelector('[data-testid="settings-screen"]')
+  await dpage.waitForTimeout(500)
+  await shot(dpage, '22-settings-desktop-light.png')
+  await dpage.click('[data-testid="theme-night"]')
+  await dpage.click('[data-testid="nav-home"]')
+  await dpage.waitForSelector('[data-testid="home-screen"]')
+  await dpage.waitForTimeout(1500)
+  await shot(dpage, '23-home-desktop-dark.png')
+  await dpage.click('[data-testid="nav-analysis"]')
+  await dpage.waitForSelector('[data-testid="analysis-screen"]')
+  await dpage.waitForTimeout(1500)
+  await shot(dpage, '24-analysis-desktop-dark.png')
+  await desktop.close()
+
+  // ---------------------------------------------------------------- reduced motion
+  console.log('\nMovimento reduzido')
+  const calm = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    locale: 'pt-PT',
+    timezoneId: 'Europe/Lisbon',
+    reducedMotion: 'reduce'
+  })
+  const cpage = await openApp(calm, 'reduced-motion')
+  await cpage.waitForSelector('[data-testid="onboarding"]')
+  await cpage.click('[data-testid="onboarding-start"]')
+  await cpage.waitForSelector('[data-testid="home-screen"]')
+  await cpage.waitForTimeout(500)
+  await addViaQuick(cpage, { testid: 'acucar', amount: '10', description: 'Açúcar com movimento reduzido' })
+  check(
+    'com movimento reduzido registar continua a funcionar',
+    (await cpage.locator('[data-testid="month-total"]').textContent())?.includes('10,00') ?? false
+  )
+  await shot(cpage, '25-home-reduced-motion-mobile.png')
+  await calm.close()
+
+  check('sem erros de consola ou exceções na página', errors.length === 0, errors.slice(0, 3).join(' | '))
+} catch (error) {
+  failed += 1
+  console.error(`\nERRO no percurso e2e: ${error instanceof Error ? error.stack : String(error)}`)
+} finally {
+  await browser.close()
+  if (server && server.pid) {
+    try {
+      process.kill(server.pid, 'SIGTERM')
+    } catch {
+      // already stopped
+    }
+  }
+}
+
+console.log(failed === 0 ? '\nE2E: todos os percursos passaram.' : `\nE2E: ${failed} verificação(ões) falharam.`)
+process.exit(failed === 0 ? 0 : 1)

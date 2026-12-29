@@ -1,0 +1,109 @@
+# Favo — contas do apiário
+
+Aplicação para registar despesas de apicultura num toque, a partir do telemóvel ou do computador, mantendo o Excel
+no Google Drive em dia nos dois sentidos. Funciona sem internet e não tem servidor nem contas próprias: os dados
+vivem no dispositivo e no ficheiro do dono.
+
+**App online:** <https://tmalaca.github.io/Apicultura/>
+
+![Início no telemóvel](docs/screenshots/home-mobile-light.png)
+![Análise no computador](docs/screenshots/analysis-desktop-light.png)
+
+## O que faz
+
+- **Atalhos do apiário em favo**: Açúcar ao centro e Alimentação, Medicamentos, Cera, Material, Rainhas e enxames à
+  volta. Toca numa categoria, escreve o valor e guarda. Açúcar, alimentação e outras têm quantidades rápidas (1 kg,
+  5 kg, 25 kg…).
+- **Despesas completas**: categoria, descrição, data (Hoje/Ontem/outra), quantidade, unidade, preço unitário
+  (total calculado sozinho), fornecedor, apiário e notas. Editar, apagar com "Anular" e pesquisar por qualquer campo.
+- **Excel como base de dados**:
+  - Importa qualquer folha de cálculo `.xlsx`: deteta a linha do cabeçalho, propõe o mapeamento das colunas
+    (Data, Categoria, Descrição, Valor, …) e mostra uma pré-visualização antes de importar.
+  - Descarrega o Excel atualizado ou o modelo do Favo, com as folhas `Despesas`, `Resumo` (fórmulas `SUMIFS`),
+    `Categorias` e `Instruções`.
+- **Google Drive nos dois sentidos**: liga uma vez o Google Drive; o Favo cria `Favo - Despesas.xlsx`. O que
+  registas no telemóvel aparece lá segundos depois; o que editas, acrescentas ou apagas no Excel volta à app.
+  - Linhas acrescentadas à mão sem ID recebem um ID automaticamente.
+  - Categorias novas escritas no Excel são criadas na app; acentos e singular/plural são tolerados.
+  - Em conflito no mesmo campo, ganha o Excel (a fonte de verdade). Alterações a campos diferentes combinam-se.
+  - Sem rede, as alterações ficam em fila e sincronizam quando a rede volta.
+- **Análise**: "Favo de gastos" com 37 hexágonos proporcionais por categoria, totais do período (mês, mês passado,
+  ano, tudo), gráfico dos últimos 12 meses, maiores despesas e fornecedores.
+- **Design próprio**: tema dia/noite (automático ou manual), animações com propósito e respeito por
+  `prefers-reduced-motion`.
+- **PWA instalável**: manifest, ícones e service worker; instala no Android pelo Chrome (menu → Instalar aplicação)
+  e funciona offline.
+
+## Ligar o Google Drive (uma vez, 5 minutos)
+
+O Favo não tem servidor: precisa de um **Client ID OAuth** gratuito do teu projeto Google Cloud, colado em
+Ajustes → Google Drive. O passo-a-passo está em [`docs/GOOGLE_DRIVE_SETUP.md`](docs/GOOGLE_DRIVE_SETUP.md).
+O scope pedido é `drive.file` (a app só acede ao ficheiro que ela própria cria).
+
+## Instalar no Android
+
+1. Abre <https://tmalaca.github.io/Apicultura/> no Chrome do telemóvel.
+2. Menu (⋮) → **Instalar aplicação** (ou "Adicionar ao ecrã principal").
+3. Fica com ícone próprio, ecrã inteiro e funciona offline.
+
+O APK nativo (Capacitor) ainda não está construído; o plano e o que muda no login estão em
+[`docs/ANDROID_APK.md`](docs/ANDROID_APK.md).
+
+## Desenvolvimento
+
+Requer Node 22+ (testado com Node 26) e npm.
+
+```bash
+npm install
+npm run dev        # servidor local em http://localhost:5173
+npm run check      # tipos + testes unitários + arquitetura (o mesmo do pre-commit)
+npm run build      # build de produção (base /Apicultura/)
+npm run test:e2e   # e2e headless sobre dist/ (corre `npm run build` antes)
+npm run preview    # serve a build
+npm run verify     # check + e2e
+```
+
+O e2e (`tests/e2e/run.mjs`) arranca a build numa porta livre, usa Chromium headless, simula o Google Drive e o
+login Google no mesmo REST que a app fala, e guarda capturas em `verification/`. O fixture de importação é gerado
+por `node tests/e2e/fixtures/create-fixture.mjs`.
+
+Para ativar o hook de pré-commit (menos de 15 s): `git config core.hooksPath .githooks`.
+
+### Configuração de build
+
+| Variável | Para que serve |
+| --- | --- |
+| `BASE_PATH` | Caminho público da build (por omissão `/Apicultura/`; `/` para servir na raiz). |
+| `VITE_GOOGLE_CLIENT_ID` | Client ID OAuth opcional, para não ser preciso colá-lo na app. |
+
+## Estrutura
+
+```
+src/core/        núcleo puro: despesas, dinheiro, datas, categorias, merge, analytics, contrato do Excel, portas
+src/adapters/    IndexedDB (Dexie), ExcelJS (xlsx), Google Drive REST + Google Identity, orquestrador de sync
+src/state/       store Zustand: estado da app, ações, auto-sync, fila offline, importação/exportação
+src/ui/          React: ecrãs, componentes, tema CSS, animações (motion)
+tests/unit/      Vitest: núcleo, round-trip do Excel, merge, sync com Drive em memória
+tests/e2e/       Playwright headless: percursos completos + Drive simulado + capturas
+docs/            arquitetura, armadilhas, ADRs, setup do Google Drive, plano Android
+```
+
+Mais detalhe em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TRAPS.md`](docs/TRAPS.md) e
+[`docs/agents/adr/`](docs/agents/adr/).
+
+## Estado verificado
+
+- `npm run check`: 46 testes unitários, verificação de tipos e ratchet de arquitetura.
+- `npm run test:e2e`: 38 verificações headless — atalhos, edição, apagar/anular, validação, importação Excel
+  (16 linhas, categoria nova), análise, ligação ao Drive, envio automático, edição e linha nova no Excel a entrar
+  na app, apagar no telemóvel a sair do Excel, fila offline, tema noite, teclado (Escape), movimento reduzido e
+  ausência de erros de consola.
+- **Não provado** contra a conta Google real: o adaptador foi exercitado contra um Drive simulado com o mesmo
+  contrato REST; falta colar o Client ID e fazer um teste real (ver `docs/GOOGLE_DRIVE_SETUP.md`).
+
+## Decisões
+
+- [0001 — PWA local-first com o Excel no Google Drive, sem backend](docs/agents/adr/0001-pwa-local-first-excel-no-drive.md)
+- [0002 — Contrato do Excel e merge a três vias](docs/agents/adr/0002-contrato-excel-e-merge-a-tres-vias.md)
+- [0003 — Google Drive: scope `drive.file` e token model na web](docs/agents/adr/0003-google-drive-token-model-e-drive-file.md)
+- [0004 — Identidade "Favo": favo de mel como interface e movimento](docs/agents/adr/0004-identidade-favo-design-e-movimento.md)
