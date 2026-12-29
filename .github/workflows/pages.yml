@@ -17,6 +17,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,11 +30,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       - name: Install Android platform 37
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          yes | sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          yes | "$SDKM" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+          yes | "$SDKM" --sdk_root="$ANDROID_HOME" "platforms;android-37.0" "build-tools;37.0.0"
       - run: npm ci
       - name: Build web assets for the APK (base /)
         run: npm run build:mobile
