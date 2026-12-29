@@ -138,7 +138,7 @@ export function SettingsScreen() {
 
           {drive ? (
             <>
-              <div className="drive-panel">
+              <div className="drive-panel is-connected">
                 <div className="drive-status">
                   <span className="drive-badge" aria-hidden="true">
                     <FileSpreadsheet size={22} />
@@ -357,8 +357,8 @@ export function SettingsScreen() {
           <div className="settings-section-head">
             <h2 className="section-title">Categorias e atalhos</h2>
             <p className="settings-desc">
-              O centro do favo é sempre a primeira categoria rápida ({settings.categories[0]?.name ?? '—'}). As restantes
-              aparecem à volta.
+              A primeira categoria rápida fica no centro do favo; as restantes aparecem à volta, por ordem. Toca no lápis
+              para mudar nome, ícone, cor e quantidades rápidas.
             </p>
           </div>
           <div>

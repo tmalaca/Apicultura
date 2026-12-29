@@ -1,48 +1,47 @@
 :root {
   color-scheme: light;
 
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
-  --font-body: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Body type: three steps, plus display sizes for the hero and page titles. */
   --fs-xs: 0.8125rem; /* 13px */
   --fs-sm: 0.9375rem; /* 15px */
   --fs-md: 1.125rem; /* 18px */
-  --fs-title: clamp(1.9rem, 4.5vw, 2.5rem);
-  --fs-hero: clamp(3rem, 11vw, 4.75rem);
+  --fs-title: clamp(2rem, 4.2vw, 2.7rem);
+  --fs-hero: clamp(3rem, 12.5vw, 4.9rem);
 
-  /* Day: honey paper, pine ink, saturated honey accent. */
-  --bg: #fff7e6;
-  --bg-glow: #ffe7b0;
-  --surface: #fffdf8;
-  --surface-2: #fff1d4;
-  --surface-3: #f8e3ba;
-  --ink: #211a10;
-  --ink-2: #574c3c;
-  --ink-3: #7a6d59;
-  --line: rgba(33, 26, 16, 0.1);
-  --line-strong: rgba(33, 26, 16, 0.2);
+  /* Day: flat paper ledger, pine ink, honey stamp. */
+  --bg: #f4ecd9;
+  --surface: #fffdf6;
+  --surface-2: #f8f0dd;
+  --surface-3: #efe3c8;
+  --ink: #191510;
+  --ink-2: #554c3c;
+  --ink-3: #776a55;
+  --line: rgba(25, 21, 16, 0.13);
+  --line-strong: rgba(25, 21, 16, 0.27);
 
-  --honey: #ffb703;
-  --honey-strong: #ef9d00;
-  --honey-soft: #ffe6a3;
-  --honey-ink: #2e1d00;
-  --pine: #173f2f;
-  --pine-2: #215a43;
-  --pine-soft: #d9eee2;
+  --honey: #ffb400;
+  --honey-strong: #ee9e00;
+  --honey-soft: #ffe6a6;
+  --honey-ink: #2a1a00;
+  --pine: #143c2b;
+  --pine-2: #1d523c;
+  --pine-soft: #d6e9dd;
   --pine-ink: #fff6de;
-  --hero-bg: #173f2f;
-  --hero-bg-2: #1f5640;
+  --hero-bg: #143c2b;
   --hero-ink: #fff6de;
-  --hero-muted: rgba(255, 246, 222, 0.72);
+  --hero-muted: rgba(255, 246, 222, 0.68);
   --hero-line: rgba(255, 246, 222, 0.16);
-  --danger: #b9312b;
-  --danger-soft: #fbe0dc;
-  --focus: #173f2f;
-  --scrim: rgba(20, 15, 5, 0.48);
-  --toast-bg: #211a10;
+  --danger: #b3261e;
+  --danger-soft: #fbe3de;
+  --focus: #191510;
+  --scrim: rgba(18, 14, 8, 0.56);
+  --toast-bg: #191510;
   --toast-ink: #fff6de;
-  --glass: rgba(255, 253, 248, 0.86);
+  --glass: rgba(255, 253, 246, 0.94);
+  --shadow-ink: #191510;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
@@ -52,19 +51,20 @@
   --dur-3: 320ms;
   --dur-4: 420ms;
 
-  --radius-lg: 28px;
-  --radius-md: 20px;
-  --radius-sm: 14px;
-  --radius-pill: 999px;
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgba(60, 40, 5, 0.06), 0 8px 24px rgba(60, 40, 5, 0.07);
-  --shadow-2: 0 2px 6px rgba(60, 40, 5, 0.08), 0 22px 48px rgba(60, 40, 5, 0.14);
-  --shadow-honey: 0 10px 26px rgba(255, 183, 3, 0.38);
+  --shadow-1: 0 1px 0 rgba(25, 21, 16, 0.05), 0 12px 26px -18px rgba(40, 28, 6, 0.45);
+  --shadow-2: 0 2px 0 rgba(25, 21, 16, 0.05), 0 30px 54px -24px rgba(40, 28, 6, 0.55);
+  --shadow-honey: 0 14px 30px -14px rgba(255, 180, 0, 0.65);
 
   /* Category tones: solid fill + text colour that keeps AA contrast on it. */
   --tone-honey: #ffc53d;
   --tone-honey-ink: #2b1a00;
-  --tone-amber: #ff9147;
+  --tone-amber: #ff8f42;
   --tone-amber-ink: #341300;
   --tone-pine: #2e8060;
   --tone-pine-ink: #ffffff;
@@ -87,42 +87,42 @@
 [data-theme='night'] {
   color-scheme: dark;
 
-  --bg: #131009;
-  --bg-glow: #241c0e;
-  --surface: #1d1911;
-  --surface-2: #262015;
-  --surface-3: #32291a;
-  --ink: #fbf1da;
-  --ink-2: #d2c5aa;
-  --ink-3: #a4977f;
-  --line: rgba(251, 241, 218, 0.1);
-  --line-strong: rgba(251, 241, 218, 0.22);
+  --bg: #12100b;
+  --surface: #1c1812;
+  --surface-2: #251f16;
+  --surface-3: #31291b;
+  --ink: #f7eed9;
+  --ink-2: #cfc2a8;
+  --ink-3: #a2957d;
+  --line: rgba(247, 238, 217, 0.12);
+  --line-strong: rgba(247, 238, 217, 0.26);
+  --shadow-ink: #050403;
 
   --honey: #ffc233;
-  --honey-strong: #ffd25e;
-  --honey-soft: #483811;
+  --honey-strong: #ffd15a;
+  --honey-soft: #46370f;
   --honey-ink: #2a1a00;
-  --pine: #23674c;
-  --pine-2: #2b7a5a;
-  --pine-soft: #1d3a2d;
+  --pine: #1e5640;
+  --pine-2: #277353;
+  --pine-soft: #1c382b;
   --pine-ink: #f7f0dc;
-  --hero-bg: #1a4a38;
-  --hero-bg-2: #22624a;
+  --hero-bg: #1a4a37;
   --hero-ink: #fff6de;
-  --hero-muted: rgba(255, 246, 222, 0.74);
-  --hero-line: rgba(255, 246, 222, 0.18);
+  --hero-muted: rgba(255, 246, 222, 0.7);
+  --hero-line: rgba(255, 246, 222, 0.17);
   --danger: #ff8078;
-  --danger-soft: #3e1c1a;
-  --focus: #ffc53d;
-  --scrim: rgba(0, 0, 0, 0.62);
-  --toast-bg: #ffc53d;
-  --toast-ink: #2b1a00;
-  --glass: rgba(29, 25, 17, 0.86);
+  --danger-soft: #3d1c19;
+  --focus: #ffc233;
+  --scrim: rgba(0, 0, 0, 0.66);
+  --toast-bg: #ffc233;
+  --toast-ink: #2a1a00;
+  --glass: rgba(28, 24, 18, 0.95);
 
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 26px rgba(0, 0, 0, 0.35);
-  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.55), 0 26px 54px rgba(0, 0, 0, 0.5);
-  --shadow-honey: 0 10px 30px rgba(255, 194, 51, 0.25);
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.4), 0 14px 30px -18px rgba(0, 0, 0, 0.9);
+  --shadow-2: 0 2px 0 rgba(0, 0, 0, 0.45), 0 34px 58px -24px rgba(0, 0, 0, 0.9);
+  --shadow-honey: 0 14px 32px -16px rgba(255, 194, 51, 0.45);
 
+  --tone-amber: #f5843c;
   --tone-berry: #f06a63;
   --tone-rose: #e8739c;
   --tone-clay: #d68f60;

@@ -1,6 +1,6 @@
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react'
 import { ChartPie, House, List, Plus, Settings2, type LucideIcon } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useAppStore } from '../state/store'
 import { ExpenseSheet } from './components/ExpenseSheet'
 import { Brand, BrandMark } from './components/Logo'
@@ -27,7 +27,15 @@ const NAV: NavItem[] = [
   { route: 'settings', label: 'Ajustes', icon: Settings2 }
 ]
 
-function TabItem({ tab, active }: { tab: NavItem; active: boolean }) {
+const ROUTE_ORDER: Route[] = ['home', 'expenses', 'analysis', 'settings']
+
+const pageVariants: Variants = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 22 }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -16, transition: { duration: 0.15, ease: [0.7, 0, 0.84, 0] } })
+}
+
+function TabItem({ tab, active, testId }: { tab: NavItem; active: boolean; testId?: string }) {
   const Icon = tab.icon
   return (
     <button
@@ -35,19 +43,19 @@ function TabItem({ tab, active }: { tab: NavItem; active: boolean }) {
       className={`tab-item ${active ? 'is-active' : ''}`}
       onClick={() => navigate(tab.route)}
       aria-current={active ? 'page' : undefined}
-      data-testid={`tab-${tab.route}`}
+      data-testid={testId ?? `tab-${tab.route}`}
     >
       <span className="tab-ico">
         {active && (
           <motion.span
             layoutId="tab-blob"
             className="tab-ico-blob"
-            transition={{ type: 'spring', stiffness: 500, damping: 36 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 36 }}
           />
         )}
-        <Icon size={20} strokeWidth={2.2} aria-hidden="true" />
+        <Icon size={20} strokeWidth={2.1} aria-hidden="true" />
       </span>
-      <span>{tab.label}</span>
+      <span className="tab-label">{tab.label}</span>
     </button>
   )
 }
@@ -61,6 +69,9 @@ export function App() {
   const route = useRoute()
   const theme = useResolvedTheme(themePref)
 
+  const previousRoute = useRef<Route>(route)
+  const direction = ROUTE_ORDER.indexOf(route) >= ROUTE_ORDER.indexOf(previousRoute.current) ? 1 : -1
+
   useEffect(() => {
     void init()
   }, [init])
@@ -68,6 +79,10 @@ export function App() {
   useEffect(() => {
     applyTheme(theme)
   }, [theme])
+
+  useEffect(() => {
+    previousRoute.current = route
+  }, [route])
 
   if (!ready) {
     return (
@@ -101,17 +116,23 @@ export function App() {
                       transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                     />
                   )}
-                  <Icon size={19} aria-hidden="true" />
+                  <Icon size={19} strokeWidth={2.1} aria-hidden="true" />
                   <span>{label}</span>
                 </button>
               )
             })}
           </nav>
           <div className="side-foot">
-            <button type="button" className="btn btn-primary btn-block" onClick={() => openSheet()} data-testid="sidebar-new">
-              <Plus size={18} aria-hidden="true" />
+            <motion.button
+              type="button"
+              className="btn btn-primary btn-block"
+              onClick={() => openSheet()}
+              whileTap={{ scale: 0.97 }}
+              data-testid="sidebar-new"
+            >
+              <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
               Nova despesa
-            </button>
+            </motion.button>
             <SyncChip variant="card" />
           </div>
         </aside>
@@ -122,14 +143,8 @@ export function App() {
             <SyncChip />
           </header>
           <main className="main-content">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={route}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6, transition: { duration: 0.16, ease: [0.7, 0, 0.84, 0] } }}
-                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              >
+            <AnimatePresence mode="wait" initial={false} custom={direction}>
+              <motion.div key={route} custom={direction} variants={pageVariants} initial="enter" animate="center" exit="exit">
                 {route === 'home' && <HomeScreen />}
                 {route === 'expenses' && <ExpensesScreen />}
                 {route === 'analysis' && <AnalysisScreen />}
@@ -148,8 +163,9 @@ export function App() {
             className="tab-fab fab-wrap"
             onClick={() => openSheet()}
             aria-label="Nova despesa"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.92 }}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.93, y: 3 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
             data-testid="fab-new"
           >
             <span className="fab-hex">

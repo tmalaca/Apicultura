@@ -88,13 +88,20 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
 
 ## UI
 
-- CSS artesanal com tokens (`src/ui/styles/tokens.css`): paleta papel-mel/pinho, tons por categoria com tinta de
-  contraste AA, tipos 13/15/18 px + display, easings/durações do Kites Motion. Temas `day` e `night` via
-  `[data-theme]`.
-- `motion` com `MotionConfig reducedMotion="user"`; springs 300/30 (painéis) e 500/32 (controlos); animações só em
-  `transform`/`opacity`; `prefers-reduced-motion` também em CSS.
+- Identidade "Favo, edição de campo" (ADR 0004): papel `#f4ecd9` com trama hexagonal, tinta `#191510`, mel `#ffb400`,
+  pinho `#143c2b`, contornos de 1,5 px e sombra dura nas peças táteis; tema noite via `[data-theme]`.
+- Tipografia: **Archivo Variable** (wdth + wght) em títulos, valores e odómetro; **Schibsted Grotesk** no corpo
+  (`@fontsource-variable`, servidas localmente). Tamanhos 13/15/18 px + display.
+- CSS artesanal em quatro ficheiros com ratchet de linhas: `tokens.css` (cor, tipo, forma, movimento),
+  `base.css`, `components.css` (shell, navegação, botões, formulários, linhas, favo de atalhos, sheets) e
+  `bits.css` (toasts, estados vazios, arranque, importação); `screens.css` para os ecrãs.
+- Movimento (`motion` + `MotionConfig reducedMotion="user"`): transições de página direcionais; `RollingNumber`
+  (odómetro de dígitos com spring, cópia `.sr-only` e modo estático com movimento reduzido); `Sheet` com arrastar
+  para fechar por física (>110 px ou >700 px/s); favo de atalhos com bloom escalonado; erro de formulário com shake;
+  toast com visto desenhado (`pathLength`); barras e hexágonos com spring/stagger; `prefers-reduced-motion` em CSS.
 - Router por hash (`#/`, `#/despesas`, `#/analise`, `#/ajustes`) — funciona em GitHub Pages sem fallback de servidor.
-- Gráficos são DOM/SVG próprios: `HeroBars` (14 dias), `FavoHexMap` (37 hexágonos, maior resto), `TrendBars` (12 meses).
+- Gráficos são DOM/SVG próprios: `HeroBars` (14 dias), `FavoHexMap` (37 hexágonos, maior resto), `TrendBars`
+  (12 meses); a legenda do favo mostra a quota em barra e os valores exatos.
 
 ## Verificação
 

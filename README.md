@@ -29,8 +29,10 @@ vivem no dispositivo e no ficheiro do dono.
   - Sem rede, as alterações ficam em fila e sincronizam quando a rede volta.
 - **Análise**: "Favo de gastos" com 37 hexágonos proporcionais por categoria, totais do período (mês, mês passado,
   ano, tudo), gráfico dos últimos 12 meses, maiores despesas e fornecedores.
-- **Design próprio**: tema dia/noite (automático ou manual), animações com propósito e respeito por
-  `prefers-reduced-motion`.
+- **Design próprio ("Favo, edição de campo")**: papel com trama de favo, tinta, mel e pinho; contornos e sombra
+  dura nas peças táteis; Archivo variável + Schibsted Grotesk; livro do mês com odómetro de dígitos, abelha que
+  aterra numa trilha pontilhada e barras de 14 dias; tema dia/noite; transições direcionais, sheet que se arrasta
+  para fechar, toast com visto desenhado e respeito por `prefers-reduced-motion`.
 - **PWA instalável**: manifest, ícones e service worker; instala no Android pelo Chrome (menu → Instalar aplicação)
   e funciona offline.
 
@@ -106,4 +108,4 @@ Mais detalhe em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TRAPS.md`
 - [0001 — PWA local-first com o Excel no Google Drive, sem backend](docs/agents/adr/0001-pwa-local-first-excel-no-drive.md)
 - [0002 — Contrato do Excel e merge a três vias](docs/agents/adr/0002-contrato-excel-e-merge-a-tres-vias.md)
 - [0003 — Google Drive: scope `drive.file` e token model na web](docs/agents/adr/0003-google-drive-token-model-e-drive-file.md)
-- [0004 — Identidade "Favo": favo de mel como interface e movimento](docs/agents/adr/0004-identidade-favo-design-e-movimento.md)
+- [0004 — Identidade "Favo", edição de campo: papel, tinta e favo](docs/agents/adr/0004-identidade-favo-design-e-movimento.md)

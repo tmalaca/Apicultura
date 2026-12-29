@@ -3,14 +3,15 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight, Minus } from 'lucide-react'
 import { byCategory, dailySeries, expensesInRange, expensesList, monthComparison, monthRange, sumTotals } from '../../core/analytics'
 import { findCategory } from '../../core/categories'
 import { addMonths, formatLongDate, formatMonthLabel, greetingFor, monthKeyOf, todayKey } from '../../core/dates'
-import { formatEUR } from '../../core/money'
+import { formatEUR, roundMoney } from '../../core/money'
 import { useAppStore } from '../../state/store'
+import { BeeFlight } from '../components/BeeFlight'
 import { HeroBars } from '../components/Charts'
 import { toneStyle } from '../components/CategoryIcon'
-import { Counter } from '../components/Counter'
 import { EmptyState } from '../components/EmptyState'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { HexCluster } from '../components/HexCluster'
+import { RollingNumber } from '../components/RollingNumber'
 
 function monthName(monthKey: string): string {
   return formatMonthLabel(monthKey).split(' de ')[0]
@@ -21,7 +22,7 @@ function DeltaBadge({ delta, previousMonth }: { delta: number | null; previousMo
   if (delta === 0) {
     return (
       <span className="hero-delta" data-testid="hero-delta">
-        <Minus size={14} aria-hidden="true" />
+        <Minus size={13} aria-hidden="true" />
         Igual a {previousMonth}
       </span>
     )
@@ -50,45 +51,51 @@ export function HomeScreen() {
   const comparison = monthComparison(expenses, month)
   const days = dailySeries(list, today, 14)
   const todayTotal = days[days.length - 1]?.total ?? 0
+  const last14Total = roundMoney(days.reduce((acc, day) => acc + day.total, 0))
   const recent = list.slice(0, 5)
   const breakdown = byCategory(monthList).slice(0, 4)
   const longDate = formatLongDate(today)
   const dateLine = longDate.charAt(0).toUpperCase() + longDate.slice(1)
 
   return (
-    <div className="page" data-testid="home-screen">
+    <div className="page home-page" data-testid="home-screen">
       <header className="home-head">
-        <div>
-          <h1 className="home-greeting">{greetingFor(now)}</h1>
-          <p className="home-date">{dateLine}</p>
-        </div>
+        <p className="home-date">{dateLine}</p>
+        <h1 className="home-greeting">{greetingFor(now)}.</h1>
       </header>
 
       <div className="home-grid">
         <section className="home-hero">
           <motion.div
-            className="hero-panel"
-            initial={{ opacity: 0, y: 10 }}
+            className={`ledger ${formatEUR(total).length > 9 ? 'has-long-total' : ''}`}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="hero-top">
-              <p className="hero-label">Este mês · {formatMonthLabel(month, true)}</p>
+            <BeeFlight />
+            <div className="ledger-top">
+              <p className="ledger-label">
+                Este mês <span>· {formatMonthLabel(month, true)}</span>
+              </p>
               <DeltaBadge delta={comparison.deltaPct} previousMonth={previousMonth} />
             </div>
-            <p className="hero-amount" data-testid="month-total">
-              <Counter value={total} format={formatEUR} />
+            <p className="ledger-amount" data-testid="month-total">
+              <RollingNumber value={total} format={formatEUR} />
             </p>
-            <p className="hero-sub">
+            <p className="ledger-meta">
               {monthList.length === 0
                 ? 'Ainda sem despesas este mês'
                 : `${monthList.length} ${monthList.length === 1 ? 'despesa registada' : 'despesas registadas'}`}
+              <span className="ledger-sep" aria-hidden="true">
+                ·
+              </span>
+              Hoje {formatEUR(todayTotal)}
             </p>
-            <div className="hero-chart">
+            <div className="ledger-chart">
               <HeroBars days={days} />
-              <div className="hero-foot">
+              <div className="ledger-foot">
                 <span>Últimos 14 dias</span>
-                <span>Hoje: {formatEUR(todayTotal)}</span>
+                <span className="tabular">{formatEUR(last14Total)}</span>
               </div>
             </div>
           </motion.div>
@@ -100,7 +107,7 @@ export function HomeScreen() {
           </div>
           <div className="quick-stage">
             <HexCluster categories={categories} onPick={(name) => openSheet({ category: name })} onMore={() => openSheet()} />
-            <p className="quick-hint">Toca numa categoria e escreve só o valor.</p>
+            <p className="quick-hint">Um toque, um valor, está guardado.</p>
           </div>
         </section>
 
@@ -148,6 +155,7 @@ export function HomeScreen() {
                       <span className="breakdown-name">
                         <span className="breakdown-dot" style={toneStyle(category?.tone ?? 'stone')} aria-hidden="true" />
                         {row.category}
+                        <span className="breakdown-pct">{Math.round(row.share * 100)}%</span>
                       </span>
                       <span className="breakdown-amount">{formatEUR(row.total)}</span>
                       <div className="breakdown-track">

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, CircleAlert, Ellipsis, Trash2 } from 'lucide-react'
+import { ArrowRight, ChevronDown, CircleAlert, Ellipsis, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { findCategory, sortedCategories } from '../../core/categories'
 import { addDays, parseNumberValue, todayKey } from '../../core/dates'
@@ -62,6 +62,7 @@ export function ExpenseSheet() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [errorKey, setErrorKey] = useState(0)
   const [saving, setSaving] = useState(false)
   const [totalTouched, setTotalTouched] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -134,27 +135,32 @@ export function ExpenseSheet() {
     if (next && (unit === '' || unit === previous?.unit)) setUnit(next.unit)
   }
 
+  function fail(message: string) {
+    setError(message)
+    setErrorKey((k) => k + 1)
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     if (saving) return
     setError(null)
     if (categoryName.trim() === '') {
-      setError('Escolhe uma categoria.')
+      fail('Escolhe uma categoria.')
       setPickerOpen(true)
       return
     }
     const total = parseMoney(totalText)
     if (total === null || !(total > 0)) {
-      setError('Indica um valor maior que zero, por exemplo 12,50.')
+      fail('Indica um valor maior que zero, por exemplo 12,50.')
       totalRef.current?.focus()
       return
     }
     if (quantityText.trim() !== '' && parsedQty === null) {
-      setError('A quantidade não é válida.')
+      fail('A quantidade não é válida.')
       return
     }
     if (unitPriceText.trim() !== '' && parsedUnitPrice === null) {
-      setError('O preço unitário não é válido.')
+      fail('O preço unitário não é válido.')
       return
     }
     const input: ExpenseInput = {
@@ -187,7 +193,7 @@ export function ExpenseSheet() {
           : err instanceof Error
             ? err.message
             : 'Não foi possível guardar a despesa.'
-      setError(message)
+      fail(message)
       setSaving(false)
     }
   }
@@ -195,7 +201,23 @@ export function ExpenseSheet() {
   const yesterday = addDays(today, -1)
 
   return (
-    <Sheet open={sheet.open} onClose={closeSheet} title={editing ? 'Editar despesa' : 'Nova despesa'} testId="expense-sheet">
+    <Sheet
+      open={sheet.open}
+      onClose={closeSheet}
+      title={
+        <>
+          {category ? (
+            <CategoryHex icon={category.icon} tone={category.tone} size="sm" />
+          ) : (
+            <span className="cat-hex sm" style={toneStyle('stone')} aria-hidden="true">
+              <Ellipsis size={15} />
+            </span>
+          )}
+          {editing ? 'Editar despesa' : 'Nova despesa'}
+        </>
+      }
+      testId="expense-sheet"
+    >
       <form className="exp-form" onSubmit={onSubmit} noValidate>
         <div className="field">
           <label className="field-label" htmlFor="exp-amount">
@@ -443,10 +465,17 @@ export function ExpenseSheet() {
         </div>
 
         {error && (
-          <p className="form-error" role="alert" data-testid="expense-error">
+          <motion.p
+            key={errorKey}
+            className="form-error"
+            role="alert"
+            data-testid="expense-error"
+            animate={{ x: [0, -6, 6, -6, 6, 0] }}
+            transition={{ duration: 0.3, ease: 'easeInOut' }}
+          >
             <CircleAlert size={16} aria-hidden="true" />
             {error}
-          </p>
+          </motion.p>
         )}
 
         <div className="sheet-actions">
@@ -471,6 +500,7 @@ export function ExpenseSheet() {
           )}
           <button type="submit" className="btn btn-primary" disabled={saving} data-testid="save-expense">
             {saving ? 'A guardar…' : editing ? 'Guardar alterações' : 'Guardar despesa'}
+            <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
           </button>
         </div>
       </form>

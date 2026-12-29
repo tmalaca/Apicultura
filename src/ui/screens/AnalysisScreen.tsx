@@ -17,6 +17,7 @@ import { useAppStore } from '../../state/store'
 import { FavoHexMap, TrendBars } from '../components/Charts'
 import { toneStyle } from '../components/CategoryIcon'
 import { EmptyState } from '../components/EmptyState'
+import { RollingNumber } from '../components/RollingNumber'
 
 type Period = 'month' | 'last' | 'year' | 'all'
 
@@ -49,14 +50,11 @@ export function AnalysisScreen() {
 
   return (
     <div className="page" data-testid="analysis-screen">
-      <header className="page-head">
+      <header className="page-head analysis-head">
         <div>
           <h1 className="page-title">Análise</h1>
           <p className="page-sub">Para onde vai o dinheiro do apiário.</p>
         </div>
-      </header>
-
-      <div className="analysis-controls">
         <div className="segmented" role="group" aria-label="Período">
           {PERIODS.map(([value, label]) => (
             <button
@@ -83,7 +81,7 @@ export function AnalysisScreen() {
             </button>
           ))}
         </div>
-      </div>
+      </header>
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -95,7 +93,7 @@ export function AnalysisScreen() {
           <div className="stat-strip">
             <div className="stat">
               <span className="stat-value" data-testid="analysis-total">
-                {formatEUR(summary.total)}
+                <RollingNumber value={summary.total} format={formatEUR} />
               </span>
               <span className="stat-label">Total</span>
             </div>
@@ -127,6 +125,7 @@ export function AnalysisScreen() {
               <div className="favo-legend">
                 {byCat.map((row) => {
                   const category = findCategory(categories, row.category)
+                  const tone = category?.tone ?? 'stone'
                   const isActive = activeCat === row.category
                   const dim = activeCat !== null && !isActive
                   return (
@@ -137,9 +136,22 @@ export function AnalysisScreen() {
                       onClick={() => setActive((current) => (current === row.category ? null : row.category))}
                       aria-pressed={isActive}
                     >
-                      <span className="legend-hex" style={toneStyle(category?.tone ?? 'stone')} aria-hidden="true" />
-                      <span className="legend-name">{row.category}</span>
-                      <span className="legend-pct">{Math.round(row.share * 100)}%</span>
+                      <span className="legend-hex" style={toneStyle(tone)} aria-hidden="true" />
+                      <span className="legend-main">
+                        <span className="legend-top">
+                          <span className="legend-name">{row.category}</span>
+                          <span className="legend-pct">{Math.round(row.share * 100)}%</span>
+                        </span>
+                        <span className="legend-track" aria-hidden="true">
+                          <motion.span
+                            className="legend-fill"
+                            style={{ background: `var(--tone-${tone})`, width: `${Math.max(4, row.share * 100)}%` }}
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                          />
+                        </span>
+                      </span>
                       <span className="legend-amount">{formatEUR(row.total)}</span>
                     </button>
                   )

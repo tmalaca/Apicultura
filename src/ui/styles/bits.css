@@ -1,0 +1,197 @@
+/* Secondary pieces: toasts, empty states, boot and import helpers. */
+
+/* ---------- Toasts ---------- */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(calc(100% - 28px), 470px);
+  pointer-events: none;
+}
+
+@media (min-width: 980px) {
+  .toasts {
+    bottom: 28px;
+  }
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--shadow-ink) 70%, transparent);
+  max-width: 100%;
+}
+
+.toast-check {
+  flex: none;
+}
+
+.toast-action {
+  color: inherit;
+  font-weight: 800;
+  padding: 2px 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.toast-action:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* ---------- Empty state ---------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 22px 16px 16px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-md);
+}
+
+.empty h3 {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-size: var(--fs-md);
+}
+
+.empty p {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  max-width: 34ch;
+}
+
+/* ---------- Boot splash ---------- */
+.boot {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+.boot-mark {
+  width: 60px;
+  height: 66px;
+  animation: boot-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes boot-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(0.9) rotate(-4deg);
+  }
+}
+
+/* ---------- Import & pickers shared ---------- */
+.import-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.import-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  border-radius: var(--r-md);
+  border: 2px dashed var(--line-strong);
+  background: var(--surface-2);
+  text-align: center;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+
+.import-drop:hover {
+  border-color: var(--ink);
+  background: var(--surface-3);
+}
+
+.import-drop strong {
+  font-size: var(--fs-sm);
+}
+
+.import-drop span {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.import-map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.import-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.import-summary .ok {
+  color: var(--pine);
+}
+
+[data-theme='night'] .import-summary .ok {
+  color: #9fe0bf;
+}
+
+.import-summary .warn {
+  color: var(--honey-strong);
+}
+
+.preview-scroll {
+  overflow-x: auto;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+
+.preview-table th {
+  text-align: left;
+  font-weight: 800;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  padding: 9px 10px;
+  border-bottom: 1.5px solid var(--ink);
+  white-space: nowrap;
+}
+
+.preview-table td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

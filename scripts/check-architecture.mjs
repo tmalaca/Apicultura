@@ -29,8 +29,9 @@ const lineBudgets = {
   'src/ui/screens/ExpensesScreen.tsx': 220,
   'src/ui/screens/AnalysisScreen.tsx': 300,
   'src/ui/screens/SettingsScreen.tsx': 520,
-  'src/ui/styles/components.css': 1080,
-  'src/ui/styles/screens.css': 1270
+  'src/ui/styles/components.css': 1160,
+  'src/ui/styles/bits.css': 240,
+  'src/ui/styles/screens.css': 1330
 }
 
 const failures = []

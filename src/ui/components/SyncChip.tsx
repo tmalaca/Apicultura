@@ -24,7 +24,7 @@ export function useSyncChipState() {
 }
 
 function ChipIcon({ kind }: { kind: SyncChipKind }) {
-  const size = 16
+  const size = 15
   switch (kind) {
     case 'local':
       return <HardDrive size={size} aria-hidden="true" />
@@ -58,7 +58,7 @@ export function SyncChip({ variant = 'compact' }: { variant?: 'compact' | 'card'
     }
   }
 
-  const toneClass = chip.kind === 'syncing' ? '' : `tone-${chip.kind}`
+  const toneClass = `tone-${chip.kind}`
 
   if (variant === 'card') {
     return (
@@ -82,8 +82,8 @@ export function SyncChip({ variant = 'compact' }: { variant?: 'compact' | 'card'
       data-testid="sync-chip"
       data-sync-kind={chip.kind}
     >
-      <ChipIcon kind={chip.kind} />
-      <span>{chip.label}</span>
+      <span className="sync-dot" aria-hidden="true" />
+      <span className="sync-chip-label">{chip.label}</span>
     </button>
   )
 }
