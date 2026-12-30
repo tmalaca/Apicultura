@@ -28,7 +28,7 @@ export interface Category {
   example?: string
 }
 
-export type ProfileId = 'apiario' | 'casa' | 'obra' | 'outro'
+export type ProfileId = 'apiario' | 'casa' | 'obra' | 'negocio' | 'viagem' | 'outro'
 
 /** User-facing name of the optional grouping field stored on every expense (Excel column "Projeto"). */
 export interface GroupVocabulary {

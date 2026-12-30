@@ -663,12 +663,23 @@ try {
     onboardingText.slice(0, 140)
   )
   check(
-    'onboarding oferece Apiário, Casa, Obra e Outro e exige escolha',
-    (await gpage.locator('[data-testid="profile-apiario"]').count()) === 1 &&
+    'onboarding oferece Apiário, Casa, Obra, Negócio, Viagem e Outro e exige escolha',
+    (await gpage.locator('.profile-card').count()) === 6 &&
+      (await gpage.locator('[data-testid="profile-apiario"]').count()) === 1 &&
       (await gpage.locator('[data-testid="profile-casa"]').count()) === 1 &&
       (await gpage.locator('[data-testid="profile-obra"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="profile-negocio"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="profile-viagem"]').count()) === 1 &&
       (await gpage.locator('[data-testid="profile-outro"]').count()) === 1 &&
       (await gpage.locator('[data-testid="onboarding-start"]').isDisabled())
+  )
+  await gpage.click('[data-testid="profile-viagem"]')
+  await gpage.waitForSelector('[data-testid="profile-preview"]')
+  const viagemPreview = await text(gpage, '[data-testid="profile-preview"]')
+  check(
+    'perfil Viagem mostra Alojamento e o vocabulário Etapa / Etapas',
+    viagemPreview.includes('Alojamento') && viagemPreview.includes('Etapa / Etapas'),
+    viagemPreview
   )
   await gpage.click('[data-testid="profile-casa"]')
   await gpage.waitForSelector('[data-testid="profile-preview"]')

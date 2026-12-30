@@ -15,8 +15,8 @@ o Excel, foi preciso separar a marca (Favo, favo de mel, papel e tinta) do domí
 
 ## Decisão
 
-- **Perfis** em `src/core/profiles.ts`: Apiário (preset atual), Casa (`Divisão`/`Divisões`), Obra (`Fase`/`Fases`) e
-  Outro (`Projeto`/`Projetos`). O onboarding exige a escolha; `completeOnboarding(profileId)` aplica o preset.
+- **Perfis** em `src/core/profiles.ts`: Apiário (preset atual), Casa (`Divisão`/`Divisões`), Obra (`Fase`/`Fases`),
+  Negócio (`Cliente`/`Clientes`), Viagem (`Etapa`/`Etapas`) e Outro (`Projeto`/`Projetos`). O onboarding exige a escolha; `completeOnboarding(profileId)` aplica o preset.
 - **Definições**: `Settings` ganha `profileId` e `group: { singular, plural }`. Bases antigas são normalizadas para
   `apiario` / Apiário / Apiários sem tocar nas categorias existentes. Mudar de perfil mais tarde (Ajustes) acrescenta
   as categorias cujo nome ainda não existe e nunca apaga categorias nem despesas; o vocabulário passa a ser editável
@@ -34,4 +34,4 @@ o Excel, foi preciso separar a marca (Favo, favo de mel, papel e tinta) do domí
   IndexedDB, testes e URLs, sem ganho visível.
 - Vocabulário sem género gramatical: os filtros usam «Qualquer X» e a análise usa «Gastos por X» no singular e
   «N X» no plural, evitando artigos.
-- «Negócio» e «Viagem» não entram nesta ronda; o mecanismo de perfis já os acomoda.
+- «Negócio» (`Cliente`/`Clientes`) e «Viagem» (`Etapa`/`Etapas`) foram acrescentados numa segunda ronda de perfis, sem novas decisões estruturais.

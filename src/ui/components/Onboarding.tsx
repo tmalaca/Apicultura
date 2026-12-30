@@ -1,5 +1,5 @@
 import { motion, type Variants } from 'motion/react'
-import { ArrowRight, Check, FileSpreadsheet, Hammer, Hexagon, House, Tag, WifiOff, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Briefcase, Check, FileSpreadsheet, Hammer, Hexagon, House, Plane, Tag, WifiOff, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { PROFILE_IDS, PROFILES } from '../../core/profiles'
 import type { ProfileId } from '../../core/types'
@@ -15,6 +15,8 @@ const PROFILE_ICONS: Record<ProfileId, LucideIcon> = {
   apiario: Hexagon,
   casa: House,
   obra: Hammer,
+  negocio: Briefcase,
+  viagem: Plane,
   outro: Tag
 }
 

@@ -11,8 +11,10 @@ tem servidor nem contas próprias: os dados vivem no dispositivo e no ficheiro d
 
 ## O que faz
 
-- **Perfis prontos**: no arranque escolhes o perfil — **Apiário**, **Casa**, **Obra** ou **Outro** — e o Favo
-  traz as categorias, ícones, cores e unidades desse perfil, além do nome do grupo (Apiário, Divisão, Fase, Projeto…).
+- **Perfis prontos**: no arranque escolhes o perfil — **Apiário**, **Casa**, **Obra**, **Negócio** (Cliente/Clientes), **Viagem**
+  (Etapa/Etapas) ou **Outro** — e o Favo
+  traz as categorias, ícones, cores e unidades desse perfil, além do nome do grupo (Apiário, Divisão, Fase, Cliente, Etapa,
+  Projeto…).
   Em Ajustes podes mudar o perfil (acrescenta as categorias que faltarem sem apagar as existentes) e editar o
   vocabulário do grupo no singular e no plural. A identidade Favo mantém-se, com texto neutro por omissão.
 - **Atalhos em favo**: a categoria principal do perfil ao centro (Açúcar no apiário, Casa em casa, Materiais na

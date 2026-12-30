@@ -6,7 +6,7 @@ import { applyProfileSettings, defaultSettings, normalizeSettings, onboardingSet
 
 describe('profiles', () => {
   it('offers Apiário, Casa, Obra and Outro with valid categories and group names', () => {
-    expect(PROFILE_IDS).toEqual(['apiario', 'casa', 'obra', 'outro'])
+    expect(PROFILE_IDS).toEqual(['apiario', 'casa', 'obra', 'negocio', 'viagem', 'outro'])
     for (const id of PROFILE_IDS) {
       const profile = PROFILES[id]
       expect(profile.id).toBe(id)
@@ -29,6 +29,10 @@ describe('profiles', () => {
     expect(PROFILES.apiario.categories).toEqual(DEFAULT_CATEGORIES)
     expect(PROFILES.casa.group).toEqual({ singular: 'Divisão', plural: 'Divisões' })
     expect(PROFILES.obra.group).toEqual({ singular: 'Fase', plural: 'Fases' })
+    expect(PROFILES.negocio.group).toEqual({ singular: 'Cliente', plural: 'Clientes' })
+    expect(PROFILES.viagem.group).toEqual({ singular: 'Etapa', plural: 'Etapas' })
+    expect(PROFILES.negocio.categories.some((c) => c.name === 'Stock')).toBe(true)
+    expect(PROFILES.viagem.categories.some((c) => c.name === 'Alojamento')).toBe(true)
   })
 
   it('falls back to Apiário for unknown or missing profiles', () => {

@@ -1,7 +1,7 @@
 import { DEFAULT_CATEGORIES, foldLabel } from './categories'
 import type { Category, GroupVocabulary, ProfileId } from './types'
 
-export const PROFILE_IDS: ProfileId[] = ['apiario', 'casa', 'obra', 'outro']
+export const PROFILE_IDS: ProfileId[] = ['apiario', 'casa', 'obra', 'negocio', 'viagem', 'outro']
 
 export interface Profile {
   id: ProfileId
@@ -38,6 +38,30 @@ const OBRA_CATEGORIES: Category[] = [
   { id: 'obra-outros', name: 'Outros', icon: 'tag', tone: 'stone', unit: '', quick: false, quickQuantities: [], example: 'Outras despesas' }
 ]
 
+const NEGOCIO_CATEGORIES: Category[] = [
+  { id: 'negocio-stock', name: 'Stock', icon: 'boxes', tone: 'honey', unit: 'un', quick: true, quickQuantities: [], example: 'Mercadoria ou matéria-prima' },
+  { id: 'negocio-servicos', name: 'Serviços', icon: 'briefcase', tone: 'mint', unit: '', quick: true, quickQuantities: [], example: 'Subcontrato ou ferramenta online' },
+  { id: 'negocio-equipamento', name: 'Equipamento', icon: 'package', tone: 'sky', unit: 'un', quick: true, quickQuantities: [], example: 'Computador ou ferramentas' },
+  { id: 'negocio-deslocacoes', name: 'Deslocações', icon: 'truck', tone: 'pine', unit: '', quick: true, quickQuantities: [], example: 'Combustível, portagens ou viagem' },
+  { id: 'negocio-comunicacoes', name: 'Comunicações', icon: 'tag', tone: 'rose', unit: '', quick: true, quickQuantities: [], example: 'Internet ou telemóvel' },
+  { id: 'negocio-impostos', name: 'Impostos e taxas', icon: 'receipt', tone: 'clay', unit: '', quick: true, quickQuantities: [], example: 'IVA ou taxas' },
+  { id: 'negocio-marketing', name: 'Marketing', icon: 'gift', tone: 'olive', unit: '', quick: false, quickQuantities: [], example: 'Publicidade ou website' },
+  { id: 'negocio-formacao', name: 'Formação', icon: 'book', tone: 'amber', unit: '', quick: false, quickQuantities: [], example: 'Curso ou formação' },
+  { id: 'negocio-outros', name: 'Outros', icon: 'tag', tone: 'stone', unit: '', quick: false, quickQuantities: [], example: 'Outras despesas' }
+]
+
+const VIAGEM_CATEGORIES: Category[] = [
+  { id: 'viagem-alojamento', name: 'Alojamento', icon: 'home', tone: 'honey', unit: '', quick: true, quickQuantities: [], example: 'Hotel ou alojamento' },
+  { id: 'viagem-transporte', name: 'Transporte', icon: 'truck', tone: 'pine', unit: '', quick: true, quickQuantities: [], example: 'Voo, comboio ou carro' },
+  { id: 'viagem-alimentacao', name: 'Alimentação', icon: 'wheat', tone: 'amber', unit: '', quick: true, quickQuantities: [], example: 'Restaurante ou supermercado' },
+  { id: 'viagem-atividades', name: 'Atividades', icon: 'gift', tone: 'rose', unit: '', quick: true, quickQuantities: [], example: 'Museus ou passeios' },
+  { id: 'viagem-compras', name: 'Compras', icon: 'boxes', tone: 'sky', unit: 'un', quick: true, quickQuantities: [], example: 'Lembranças ou roupa' },
+  { id: 'viagem-seguro', name: 'Seguro e saúde', icon: 'pill', tone: 'berry', unit: '', quick: true, quickQuantities: [], example: 'Seguro de viagem ou farmácia' },
+  { id: 'viagem-combustivel', name: 'Combustível e portagens', icon: 'fuel', tone: 'olive', unit: '', quick: false, quickQuantities: [], example: 'Gasóleo ou portagens' },
+  { id: 'viagem-taxas', name: 'Taxas e vistos', icon: 'receipt', tone: 'mint', unit: '', quick: false, quickQuantities: [], example: 'Visto ou taxas' },
+  { id: 'viagem-outros', name: 'Outros', icon: 'tag', tone: 'stone', unit: '', quick: false, quickQuantities: [], example: 'Outras despesas' }
+]
+
 const OUTRO_CATEGORIES: Category[] = [
   { id: 'outro-geral', name: 'Geral', icon: 'tag', tone: 'honey', unit: '', quick: true, quickQuantities: [], example: 'Despesa geral' },
   { id: 'outro-compras', name: 'Compras', icon: 'boxes', tone: 'sky', unit: 'un', quick: true, quickQuantities: [], example: 'Compra ou material' },
@@ -68,6 +92,20 @@ export const PROFILES: Record<ProfileId, Profile> = {
     summary: 'Reformas e construção',
     group: { singular: 'Fase', plural: 'Fases' },
     categories: OBRA_CATEGORIES
+  },
+  negocio: {
+    id: 'negocio',
+    name: 'Negócio',
+    summary: 'Trabalho e despesas',
+    group: { singular: 'Cliente', plural: 'Clientes' },
+    categories: NEGOCIO_CATEGORIES
+  },
+  viagem: {
+    id: 'viagem',
+    name: 'Viagem',
+    summary: 'Férias e deslocações',
+    group: { singular: 'Etapa', plural: 'Etapas' },
+    categories: VIAGEM_CATEGORIES
   },
   outro: {
     id: 'outro',
