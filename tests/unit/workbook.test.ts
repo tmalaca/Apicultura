@@ -24,6 +24,29 @@ function byKey(list: Expense[]): Record<string, Expense> {
 }
 
 describe('workbook contract', () => {
+  it('uses a neutral Projeto header and still reads old and alternative group names', async () => {
+    expect(COLUMNS.find((c) => c.key === 'apiary')?.header).toBe('Projeto')
+    for (const header of ['Apiário', 'Projeto', 'Grupo', 'Divisão', 'Fase', 'Etiqueta', 'Zona', 'Centro de custo']) {
+      const workbook = new ExcelJS.Workbook()
+      const sheet = workbook.addWorksheet('Despesas')
+      sheet.addRow(['Data', 'Categoria', 'Total (€)', header])
+      sheet.addRow(['2026-12-01', 'Casa', 12.5, 'Cozinha'])
+      const bytes = new Uint8Array((await workbook.xlsx.writeBuffer()) as ArrayBuffer)
+      const parsed = await parseWorkbook(bytes, ctx())
+      expect(parsed.rows[0].expense?.apiary, header).toBe('Cozinha')
+    }
+  })
+
+  it('guesses generic group columns when importing arbitrary sheets', () => {
+    for (const header of ['Apiário', 'Projeto', 'Grupo', 'Divisão', 'Fase', 'Etiqueta', 'Zona', 'Centro de custo']) {
+      const mapping = guessImportMapping(['Data', 'Categoria', 'Valor', header])
+      expect(mapping.date, header).toBe(0)
+      expect(mapping.category, header).toBe(1)
+      expect(mapping.total, header).toBe(2)
+      expect(mapping.apiary, header).toBe(3)
+    }
+  })
+
   it('creates a template and reads it back with the same records', async () => {
     const expenses = [
       makeExpense({ id: 'a', date: '2026-12-29', category: 'Açúcar', total: 25, quantity: 25, unitPrice: 1 }),

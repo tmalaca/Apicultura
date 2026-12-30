@@ -27,16 +27,16 @@ export const ICON_KEYS = [
 export type IconKey = (typeof ICON_KEYS)[number]
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'acucar', name: 'Açúcar', icon: 'candy', tone: 'honey', unit: 'kg', quick: true, quickQuantities: [1, 5, 25] },
-  { id: 'alimentacao', name: 'Alimentação', icon: 'wheat', tone: 'amber', unit: 'kg', quick: true, quickQuantities: [1, 5, 10] },
-  { id: 'medicamentos', name: 'Medicamentos', icon: 'pill', tone: 'berry', unit: 'un', quick: true, quickQuantities: [1, 2, 5] },
-  { id: 'cera', name: 'Cera', icon: 'flame', tone: 'clay', unit: 'kg', quick: true, quickQuantities: [1, 5] },
-  { id: 'material', name: 'Material', icon: 'package', tone: 'sky', unit: 'un', quick: true, quickQuantities: [] },
-  { id: 'rainhas', name: 'Rainhas e enxames', icon: 'crown', tone: 'rose', unit: 'un', quick: true, quickQuantities: [] },
-  { id: 'colheita', name: 'Colheita e embalagens', icon: 'container', tone: 'pine', unit: 'un', quick: false, quickQuantities: [] },
-  { id: 'apiario', name: 'Apiário e transporte', icon: 'truck', tone: 'stone', unit: '', quick: false, quickQuantities: [] },
-  { id: 'combustivel', name: 'Combustível', icon: 'fuel', tone: 'olive', unit: 'L', quick: false, quickQuantities: [] },
-  { id: 'servicos', name: 'Serviços e quotas', icon: 'receipt', tone: 'mint', unit: '', quick: false, quickQuantities: [] },
+  { id: 'acucar', name: 'Açúcar', icon: 'candy', tone: 'honey', unit: 'kg', quick: true, quickQuantities: [1, 5, 25], example: 'Saco de açúcar 25 kg' },
+  { id: 'alimentacao', name: 'Alimentação', icon: 'wheat', tone: 'amber', unit: 'kg', quick: true, quickQuantities: [1, 5, 10], example: 'Xarope ou pasta de alimentação' },
+  { id: 'medicamentos', name: 'Medicamentos', icon: 'pill', tone: 'berry', unit: 'un', quick: true, quickQuantities: [1, 2, 5], example: 'Apivar ou ácido oxálico' },
+  { id: 'cera', name: 'Cera', icon: 'flame', tone: 'clay', unit: 'kg', quick: true, quickQuantities: [1, 5], example: 'Lâminas de cera' },
+  { id: 'material', name: 'Material', icon: 'package', tone: 'sky', unit: 'un', quick: true, quickQuantities: [], example: 'Caixa nova ou fato de apicultor' },
+  { id: 'rainhas', name: 'Rainhas e enxames', icon: 'crown', tone: 'rose', unit: 'un', quick: true, quickQuantities: [], example: 'Rainha fecundada' },
+  { id: 'colheita', name: 'Colheita e embalagens', icon: 'container', tone: 'pine', unit: 'un', quick: false, quickQuantities: [], example: 'Potes de 500 g' },
+  { id: 'apiario', name: 'Apiário e transporte', icon: 'truck', tone: 'stone', unit: '', quick: false, quickQuantities: [], example: 'Transporte ao apiário' },
+  { id: 'combustivel', name: 'Combustível', icon: 'fuel', tone: 'olive', unit: 'L', quick: false, quickQuantities: [], example: 'Gasóleo' },
+  { id: 'servicos', name: 'Serviços e quotas', icon: 'receipt', tone: 'mint', unit: '', quick: false, quickQuantities: [], example: 'Quota da associação' },
   { id: 'outros', name: 'Outros', icon: 'tag', tone: 'stone', unit: '', quick: false, quickQuantities: [] }
 ]
 

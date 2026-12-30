@@ -43,7 +43,26 @@ export const IMPORT_FIELDS: ImportFieldDef[] = [
     synonyms: ['preco unitario', 'preco unit', 'valor unitario', 'valor unit', 'preco por unidade']
   },
   { key: 'supplier', label: 'Fornecedor', required: false, synonyms: ['fornecedor', 'supplier', 'loja', 'vendedor'] },
-  { key: 'apiary', label: 'Apiário', required: false, synonyms: ['apiario', 'apiary', 'local', 'localizacao'] },
+  {
+    key: 'apiary',
+    label: 'Projeto / grupo',
+    required: false,
+    synonyms: [
+      'projeto',
+      'projetos',
+      'apiario',
+      'apiary',
+      'local',
+      'localizacao',
+      'grupo',
+      'divisao',
+      'fase',
+      'etiqueta',
+      'zona',
+      'centro de custo',
+      'obra'
+    ]
+  },
   { key: 'notes', label: 'Notas', required: false, synonyms: ['notas', 'notes', 'observacoes', 'observacao', 'obs'] },
   { key: 'id', label: 'ID (opcional)', required: false, synonyms: ['id', 'identificador', 'uuid', 'codigo'] }
 ]
@@ -99,7 +118,19 @@ export function guessImportMapping(headerCells: unknown[]): ImportMapping {
     ['unit', (h) => h === 'unidade' || h === 'unit'],
     ['total', (h) => h.includes('total') || h.startsWith('valor') || h.includes('montante') || h.includes('custo')],
     ['supplier', (h) => h.includes('fornecedor') || h.includes('loja') || h.includes('vendedor')],
-    ['apiary', (h) => h.includes('apiario') || h.startsWith('local')],
+    [
+      'apiary',
+      (h) =>
+        h.includes('apiario') ||
+        h.startsWith('local') ||
+        h.includes('projeto') ||
+        h.includes('grupo') ||
+        h.includes('divisao') ||
+        h.includes('fase') ||
+        h.includes('etiqueta') ||
+        h.includes('zona') ||
+        h.includes('centro de custo')
+    ],
     ['notes', (h) => h.includes('nota') || h.includes('observ')],
     ['id', (h) => h === 'id' || h === 'identificador' || h === 'uuid']
   ]

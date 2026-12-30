@@ -45,8 +45,13 @@
 
 Folha `Despesas`, cabeçalho na linha 1 (o leitor tolera cabeçalho noutra linha nas primeiras 15):
 
-`ID · Data · Categoria · Descrição · Quantidade · Unidade · Preço unitário (€) · Total (€) · Fornecedor · Apiário ·
+`ID · Data · Categoria · Descrição · Quantidade · Unidade · Preço unitário (€) · Total (€) · Fornecedor · Projeto ·
 Notas · Criado em · Atualizado em`
+
+> **Compatibilidade de grupo (ADR 0006):** a coluna `Projeto` guarda o campo interno `apiary`. Ao ler, o contrato aceita
+> «Apiário», «Projeto», «Grupo», «Local», «Localização», «Divisão», «Fase», «Etiqueta», «Zona», «Centro de custo» e
+> «Obra»; ficheiros antigos com «Apiário» mantêm o cabeçalho porque a escrita não o reescreve, e ficheiros novos usam
+> «Projeto». A interface mostra o vocabulário do perfil (`settings.group`).
 
 - Datas gravadas como datas de Excel (`dd/mm/yyyy`), dinheiro como número (`#,##0.00 "€"`), timestamps como texto ISO.
 - `Data` e `Total` são obrigatórios; `Total` vazio deriva de `Quantidade × Preço unitário`.
@@ -78,8 +83,10 @@ Regras de conflito em `docs/agents/adr/0002-contrato-excel-e-merge-a-tres-vias.m
 ## Persistência e estado
 
 - IndexedDB (Dexie, base `favo`): tabela `expenses` (registos atuais) e `meta` (`settings`, `base`, `tombstones`).
-- `Settings`: `onboarded`, `theme` (`auto|day|night`), `categories`, `autoSync`, `drive` (email, fileId, fileName,
-  lastSyncedAt, remoteModifiedTime).
+- `Settings`: `onboarded`, `theme` (`auto|day|night`), `profileId` (`apiario|casa|obra|outro`), `group`
+  (`{ singular, plural }`), `categories`, `autoSync`, `drive` (email, fileId, fileName, lastSyncedAt,
+  remoteModifiedTime). Bases antigas sem `profileId`/`group` são normalizadas para Apiário/Apiários em
+  `core/settings.ts` (`normalizeSettings`).
 - Token Google só em memória (`GoogleAuth`); Client ID em `localStorage['favo.googleClientId']` ou `VITE_GOOGLE_CLIENT_ID`.
 - `tombstones` guardam IDs apagados localmente até o Excel confirmar a remoção; também alimentam o "Anular".
 
@@ -97,8 +104,8 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
 - Tipografia: **Archivo Variable** (wdth + wght) em títulos, valores e odómetro; **Schibsted Grotesk** no corpo
   (`@fontsource-variable`, servidas localmente). Tamanhos 13/15/18 px + display.
 - Preenchimento rápido (`QuickFill`, `ExpenseMoreFields`, `core/suggestions.ts`): chips com os últimos valores de
-  cada categoria, `datalist` de fornecedores/apiários frequentes, e **Repetir hoje** no formulário de edição.
-  A análise agrupa também por apiário (`byApiary` em `core/analytics.ts`). Os toasts passam para o topo
+  cada categoria, `datalist` de fornecedores/grupos frequentes, e **Repetir hoje** no formulário de edição.
+  A análise agrupa também pelo grupo configurável (`byApiary` em `core/analytics.ts`). Os toasts passam para o topo
   (`.toasts.is-raised`) enquanto o sheet está aberto, para não taparem os campos.
 - CSS artesanal em quatro ficheiros com ratchet de linhas: `tokens.css` (cor, tipo, forma, movimento),
   `base.css`, `components.css` (shell, navegação, botões, formulários, linhas, favo de atalhos, sheets) e

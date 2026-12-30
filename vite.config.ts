@@ -16,9 +16,9 @@ export default defineConfig(() => {
         injectRegister: null,
         includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable.png'],
         manifest: {
-          name: 'Favo — Despesas do apiário',
+          name: 'Favo — Despesas num toque',
           short_name: 'Favo',
-          description: 'Regista as despesas do apiário num toque e mantém o teu Excel no Google Drive em dia.',
+          description: 'Regista as despesas num toque e mantém o teu Excel no Google Drive em dia.',
           lang: 'pt-PT',
           start_url: '.',
           scope: '.',

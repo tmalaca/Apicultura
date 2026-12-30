@@ -20,7 +20,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       <BrandMark className={compact ? 'brand-mark sm' : 'brand-mark'} />
       <span>
         <span className="brand-name">Favo</span>
-        {!compact && <span className="brand-tag" style={{ display: 'block' }}>Contas do apiário</span>}
+        {!compact && <span className="brand-tag" style={{ display: 'block' }}>Despesas num toque</span>}
       </span>
     </a>
   )

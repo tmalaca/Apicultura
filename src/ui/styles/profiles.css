@@ -1,0 +1,171 @@
+/* Profiles: onboarding picker and Settings vocabulary section. */
+
+.onboarding-profiles {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.onboarding-profiles-label {
+  display: block;
+  margin-bottom: 7px;
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--hero-ink);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1.5px solid var(--hero-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--hero-ink) 7%, transparent);
+  color: var(--hero-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+
+.profile-card:hover {
+  background: color-mix(in srgb, var(--hero-ink) 13%, transparent);
+}
+
+.profile-card:active {
+  transform: translateY(1px);
+}
+
+.profile-card.is-active {
+  background: var(--honey);
+  color: var(--honey-ink);
+  border-color: #000;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.profile-card:focus-visible {
+  outline: 2px solid var(--honey);
+  outline-offset: 2px;
+}
+
+.profile-ico {
+  width: 30px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+  background: color-mix(in srgb, var(--hero-ink) 14%, transparent);
+  color: var(--hero-ink);
+}
+
+.profile-card.is-active .profile-ico {
+  background: var(--honey-ink);
+  color: var(--honey);
+}
+
+.profile-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-txt strong {
+  font-family: var(--font-display);
+  font-stretch: 106%;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.profile-txt small {
+  font-size: 11px;
+  line-height: 1.25;
+  opacity: 0.78;
+}
+
+.profile-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+
+.profile-preview {
+  margin-top: 7px;
+  font-size: var(--fs-xs);
+  color: var(--hero-muted);
+  line-height: 1.4;
+}
+
+.profile-preview span {
+  opacity: 0.8;
+}
+
+/* Keep the profile picker and CTA comfortable on shorter phones. */
+@media (max-height: 860px) {
+  .onboarding {
+    place-items: start center;
+    padding: 20px 22px;
+  }
+
+  .onboarding-card {
+    gap: 8px;
+  }
+
+  .onboarding-features {
+    margin: 4px 0 2px;
+  }
+
+  .onboarding-feature {
+    padding: 8px 0;
+  }
+}
+
+/* Settings → Perfil e vocabulário */
+.profile-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.profile-settings-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.profile-settings-row .field {
+  flex: 1 1 180px;
+}
+
+.profile-settings-current {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.profile-settings-lead {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.profile-settings-lead strong {
+  color: var(--ink);
+  font-weight: 700;
+}

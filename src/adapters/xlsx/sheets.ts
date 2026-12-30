@@ -179,7 +179,8 @@ const GUIDE_LINES: Array<[string, boolean]> = [
   ['4. O que registas no telemóvel aparece aqui na sincronização seguinte; o que apagas no telemóvel sai daqui.', false],
   ['5. Se o mesmo campo for alterado nos dois sítios, ganha o valor deste Excel.', false],
   ['6. As folhas «Resumo» e «Categorias» são reescritas pelo Favo. Não precisas de as editar.', false],
-  ['7. Datas no formato DD/MM/AAAA ou AAAA-MM-DD. Valores em euros, por exemplo 12,50.', false]
+  ['7. Datas no formato DD/MM/AAAA ou AAAA-MM-DD. Valores em euros, por exemplo 12,50.', false],
+  ['8. A coluna «Projeto» pode chamar-se «Apiário», «Divisão», «Fase», «Grupo», «Etiqueta» ou «Zona»: o Favo reconhece-a na mesma.', false]
 ]
 
 export function writeGuideSheet(ws: ExcelJS.Worksheet): void {

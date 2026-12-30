@@ -56,7 +56,26 @@ export const COLUMNS: ColumnDef[] = [
   },
   { key: 'total', header: 'Total (€)', synonyms: ['total', 'valor', 'valor total', 'montante', 'preco', 'custo'], width: 14 },
   { key: 'supplier', header: 'Fornecedor', synonyms: ['fornecedor', 'supplier', 'loja', 'vendedor'], width: 24 },
-  { key: 'apiary', header: 'Apiário', synonyms: ['apiario', 'apiary', 'local', 'localizacao'], width: 18 },
+  {
+    key: 'apiary',
+    header: 'Projeto',
+    synonyms: [
+      'projeto',
+      'projetos',
+      'apiario',
+      'apiary',
+      'local',
+      'localizacao',
+      'grupo',
+      'divisao',
+      'fase',
+      'etiqueta',
+      'zona',
+      'centro de custo',
+      'obra'
+    ],
+    width: 18
+  },
   { key: 'notes', header: 'Notas', synonyms: ['notas', 'notes', 'observacoes', 'observacao', 'obs'], width: 40 },
   { key: 'createdAt', header: 'Criado em', synonyms: ['criado em', 'created at', 'created'], width: 22 },
   { key: 'updatedAt', header: 'Atualizado em', synonyms: ['atualizado em', 'updated at', 'updated'], width: 22 }

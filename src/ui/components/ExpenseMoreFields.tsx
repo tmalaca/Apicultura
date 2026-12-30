@@ -9,15 +9,17 @@ export interface MoreFieldsValue {
   notes: string
 }
 
-/** Collapsible block with quantity, unit price, supplier, apiary and notes. */
+/** Collapsible block with quantity, unit price, supplier, group/place and notes. */
 export function ExpenseMoreFields({
   open,
   value,
+  groupLabel,
   onChange,
   onUnitPriceChange
 }: {
   open: boolean
   value: MoreFieldsValue
+  groupLabel: string
   onChange: (patch: Partial<MoreFieldsValue>) => void
   onUnitPriceChange: (text: string) => void
 }) {
@@ -82,7 +84,7 @@ export function ExpenseMoreFields({
               />
             </label>
             <label className="field">
-              <span className="field-label">Apiário</span>
+              <span className="field-label">{groupLabel}</span>
               <input
                 className="input"
                 value={value.apiary}

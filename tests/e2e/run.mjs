@@ -3,7 +3,7 @@
 // dark theme, desktop layout, reduced motion, and visual screenshots.
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MockDrive, editStoredWorkbook, installGoogleMocks, readExpenseRows, readWorkbook } from './mockDrive.mjs'
@@ -124,6 +124,7 @@ try {
   await page.waitForSelector('[data-testid="onboarding"]')
   await page.waitForTimeout(900)
   await shot(page, '01-onboarding-mobile-light.png')
+  await page.click('[data-testid="profile-apiario"]')
   await page.click('[data-testid="onboarding-start"]')
   await page.waitForSelector('[data-testid="home-screen"]')
   await page.waitForTimeout(1100)
@@ -434,6 +435,7 @@ try {
   const dpage = await openApp(desktop, 'desktop')
   await dpage.waitForSelector('[data-testid="onboarding"]')
   await dpage.waitForTimeout(800)
+  await dpage.click('[data-testid="profile-apiario"]')
   await dpage.click('[data-testid="onboarding-start"]')
   await dpage.waitForSelector('[data-testid="home-screen"]')
   await dpage.waitForTimeout(700)
@@ -643,6 +645,157 @@ try {
   await shot(dpage, '24-analysis-desktop-dark.png')
   await desktop.close()
 
+  // ---------------------------------------------------------------- generic profiles: Casa -> Obra
+  console.log('\nPerfis genéricos · Casa e Obra')
+  const generic = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    locale: 'pt-PT',
+    timezoneId: 'Europe/Lisbon'
+  })
+  const gpage = await openApp(generic, 'generic')
+  await gpage.waitForSelector('[data-testid="onboarding"]')
+  await gpage.waitForTimeout(700)
+  const onboardingText = await text(gpage, '[data-testid="onboarding"]')
+  check(
+    'onboarding neutro fala de despesas do dia a dia e não só de apiário',
+    onboardingText.includes('As despesas do dia a dia') && !onboardingText.includes('apiário'),
+    onboardingText.slice(0, 140)
+  )
+  check(
+    'onboarding oferece Apiário, Casa, Obra e Outro e exige escolha',
+    (await gpage.locator('[data-testid="profile-apiario"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="profile-casa"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="profile-obra"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="profile-outro"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="onboarding-start"]').isDisabled())
+  )
+  await gpage.click('[data-testid="profile-casa"]')
+  await gpage.waitForSelector('[data-testid="profile-preview"]')
+  const casaPreview = await text(gpage, '[data-testid="profile-preview"]')
+  check(
+    'perfil Casa mostra atalhos e vocabulário próprios (Divisão / Divisões)',
+    casaPreview.includes('Casa') && casaPreview.includes('Divisão'),
+    casaPreview
+  )
+  await gpage.click('[data-testid="onboarding-start"]')
+  await gpage.waitForSelector('[data-testid="home-screen"]')
+  await gpage.waitForTimeout(700)
+  check(
+    'início com perfil Casa troca o favo de apicultura pelas categorias de casa',
+    (await gpage.locator('[data-testid="quick-casa"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="quick-acucar"]').count()) === 0
+  )
+  await gpage.locator('[data-testid="quick-casa"]').click()
+  await gpage.waitForSelector('[data-testid="expense-sheet"]')
+  await gpage.waitForTimeout(450)
+  await gpage.fill('[data-testid="amount-input"]', '42,50')
+  await gpage.fill('[data-testid="description-input"]', 'Condomínio')
+  await gpage.getByRole('button', { name: 'Quantidade, preço unitário, fornecedor e notas' }).click()
+  await gpage.waitForTimeout(350)
+  check(
+    'o formulário do perfil Casa chama ao grupo «Divisão»',
+    (await text(gpage, '[data-testid="expense-sheet"]')).includes('Divisão')
+  )
+  await gpage.fill('[data-testid="apiary-input"]', 'Cozinha')
+  await gpage.click('[data-testid="save-expense"]')
+  await gpage.waitForSelector('[data-testid="expense-sheet"]', { state: 'detached' })
+  await gpage.waitForFunction(() => document.querySelector('[data-testid="month-total"]')?.textContent?.includes('42,50'))
+  await waitFor(async () => (await gpage.locator('[data-testid="toast"]').count()) === 0, { timeout: 7000, label: 'toast sai antes da captura' })
+  await shot(gpage, '26-home-casa-mobile-light.png')
+  await gpage.click('[data-testid="tab-analysis"]')
+  await gpage.waitForSelector('[data-testid="analysis-screen"]')
+  await gpage.waitForTimeout(1400)
+  const casaAnalysis = await text(gpage, '[data-testid="analysis-screen"]')
+  check(
+    'análise do perfil Casa fala em «Gastos por divisão» e conta 1 divisão',
+    casaAnalysis.includes('Gastos por divisão') && casaAnalysis.includes('1 divisão') && casaAnalysis.includes('Cozinha'),
+    casaAnalysis.slice(0, 200)
+  )
+  check('subtítulo da análise é neutro', casaAnalysis.includes('Para onde vai o dinheiro.'))
+  await shot(gpage, '27-analysis-casa-mobile-light.png')
+  await gpage.click('[data-testid="tab-expenses"]')
+  await gpage.waitForSelector('[data-testid="expenses-screen"]')
+  await gpage.waitForTimeout(500)
+  check(
+    'filtro de despesas usa o vocabulário do perfil (Divisão)',
+    (await gpage.locator('[data-testid="expenses-apiary-filter"]').getAttribute('aria-label')) === 'Filtrar por divisão' &&
+      (await text(gpage, '[data-testid="expenses-apiary-filter"] option')) === 'Qualquer divisão'
+  )
+  await gpage.click('[data-testid="tab-settings"]')
+  await gpage.waitForSelector('[data-testid="settings-screen"]')
+  await gpage.waitForTimeout(500)
+  await gpage.locator('[data-testid="settings-profile"]').scrollIntoViewIfNeeded()
+  await gpage.waitForTimeout(300)
+  await shot(gpage, '29-settings-profile-mobile-light.png')
+  check(
+    'Ajustes mostra o perfil Casa e o vocabulário atual',
+    (await gpage.locator('[data-testid="profile-select"]').inputValue()) === 'casa' &&
+      (await gpage.locator('[data-testid="group-singular-input"]').inputValue()) === 'Divisão' &&
+      (await gpage.locator('[data-testid="group-plural-input"]').inputValue()) === 'Divisões'
+  )
+  await gpage.fill('[data-testid="group-singular-input"]', 'Zona')
+  await gpage.fill('[data-testid="group-plural-input"]', 'Zonas')
+  await gpage.click('[data-testid="save-group"]')
+  await waitFor(async () => (await gpage.locator('[data-testid="group-singular-input"]').inputValue()) === 'Zona', {
+    label: 'vocabulário guardado'
+  })
+  await gpage.click('[data-testid="tab-analysis"]')
+  await gpage.waitForSelector('[data-testid="analysis-screen"]')
+  await gpage.waitForTimeout(900)
+  const zonaAnalysis = await text(gpage, '[data-testid="analysis-screen"]')
+  check(
+    'mudar o vocabulário para Zona/Zonas muda a análise',
+    zonaAnalysis.includes('Gastos por zona') && zonaAnalysis.includes('1 zona'),
+    zonaAnalysis.slice(0, 160)
+  )
+  await gpage.click('[data-testid="tab-settings"]')
+  await gpage.waitForSelector('[data-testid="settings-screen"]')
+  await gpage.waitForTimeout(400)
+  await gpage.selectOption('[data-testid="profile-select"]', 'obra')
+  await gpage.click('[data-testid="apply-profile"]')
+  await waitFor(async () => (await gpage.locator('[data-testid="group-singular-input"]').inputValue()) === 'Fase', {
+    label: 'perfil Obra aplicado'
+  })
+  check(
+    'mudar para Obra acrescenta Materiais e mantém as categorias de Casa',
+    (await gpage.locator('[data-testid="settings-categories"] .cat-row-name', { hasText: 'Materiais' }).count()) === 1 &&
+      (await gpage.locator('[data-testid="settings-categories"] .cat-row-name', { hasText: 'Casa' }).count()) === 1
+  )
+  check(
+    'vocabulário de Obra fica Fase / Fases',
+    (await gpage.locator('[data-testid="group-singular-input"]').inputValue()) === 'Fase' &&
+      (await gpage.locator('[data-testid="group-plural-input"]').inputValue()) === 'Fases'
+  )
+  await gpage.click('[data-testid="tab-home"]')
+  await gpage.waitForSelector('[data-testid="home-screen"]')
+  await gpage.waitForTimeout(800)
+  check(
+    'início do perfil Obra mostra Materiais ao centro do favo e deixa os atalhos antigos',
+    (await gpage.locator('[data-testid="quick-obra-materiais"]').count()) === 1 &&
+      (await gpage.locator('[data-testid="hex-cluster"]').getAttribute('data-testid')) === 'hex-cluster'
+  )
+  await waitFor(async () => (await gpage.locator('[data-testid="toast"]').count()) === 0, { timeout: 7000, label: 'toasts saem antes da captura' })
+  await shot(gpage, '28-home-obra-mobile-light.png')
+  await gpage.click('[data-testid="tab-settings"]')
+  await gpage.waitForSelector('[data-testid="settings-screen"]')
+  await gpage.waitForTimeout(400)
+  const [download] = await Promise.all([gpage.waitForEvent('download'), gpage.click('[data-testid="export-excel"]')])
+  const downloadPath = await download.path()
+  const exported = await readWorkbook(await readFile(downloadPath))
+  const exportedHeaders = []
+  exported.getWorksheet('Despesas').getRow(1).eachCell((cell, col) => {
+    exportedHeaders[col] = String(cell.value ?? '')
+  })
+  const exportedRows = readExpenseRows(exported).rows
+  check(
+    'Excel exportado usa a coluna «Projeto» e mantém a despesa do perfil Casa',
+    exportedHeaders.includes('Projeto') &&
+      exportedRows.some((r) => r.values['Projeto'] === 'Cozinha' && r.values['Total (€)'] === 42.5),
+    exportedHeaders.join('|')
+  )
+  await generic.close()
+
   // ---------------------------------------------------------------- reduced motion
   console.log('\nMovimento reduzido')
   const calm = await browser.newContext({
@@ -654,6 +807,7 @@ try {
   })
   const cpage = await openApp(calm, 'reduced-motion')
   await cpage.waitForSelector('[data-testid="onboarding"]')
+  await cpage.click('[data-testid="profile-apiario"]')
   await cpage.click('[data-testid="onboarding-start"]')
   await cpage.waitForSelector('[data-testid="home-screen"]')
   await cpage.waitForTimeout(500)

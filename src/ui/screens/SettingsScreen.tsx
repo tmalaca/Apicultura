@@ -26,6 +26,7 @@ import { AndroidSection } from '../components/AndroidSection'
 import { CategoryEditorSheet } from '../components/CategoryEditor'
 import { CategoryHex } from '../components/CategoryIcon'
 import { ImportDialog } from '../components/ImportDialog'
+import { ProfileSection } from '../components/ProfileSection'
 import { Switch } from '../components/Switch'
 import { copyToClipboard, downloadBytes } from '../lib/files'
 import { isNativeApp } from '../lib/platform'
@@ -427,6 +428,8 @@ export function SettingsScreen() {
           </div>
         </section>
 
+        <ProfileSection />
+
         <section className="settings-section">
           <div className="settings-section-head">
             <h2 className="section-title">Aspeto</h2>
@@ -497,7 +500,7 @@ export function SettingsScreen() {
         </section>
 
         <p className="field-hint" style={{ textAlign: 'center' }}>
-          Favo 0.1.0 · feito para o apiário{native ? ' · app Android' : ''}
+          Favo 0.1.0 · despesas num toque{native ? ' · app Android' : ''}
         </p>
       </div>
 

@@ -2,7 +2,7 @@ import { Search, X } from 'lucide-react'
 import { monthRange, type ExpenseSort } from '../../core/analytics'
 import { sortedCategories } from '../../core/categories'
 import { formatMonthLabel, formatShortDate, monthKeyOf } from '../../core/dates'
-import type { Category } from '../../core/types'
+import type { Category, GroupVocabulary } from '../../core/types'
 
 function rangeLabel(from: string, to: string): string {
   const month = monthKeyOf(from)
@@ -30,6 +30,7 @@ export interface ExpenseFiltersProps {
   onMonthChange: (value: string) => void
   range: { from: string; to: string } | null
   onClearRange: () => void
+  group: GroupVocabulary
 }
 
 export function ExpenseFilters({
@@ -48,8 +49,10 @@ export function ExpenseFilters({
   month,
   onMonthChange,
   range,
-  onClearRange
+  onClearRange,
+  group
 }: ExpenseFiltersProps) {
+  const groupSingular = group.singular.toLocaleLowerCase('pt-PT')
   const rangeMonth = range
     ? (() => {
         const key = monthKeyOf(range.from)
@@ -94,10 +97,10 @@ export function ExpenseFilters({
             className="select"
             value={apiary}
             onChange={(event) => onApiaryChange(event.target.value)}
-            aria-label="Filtrar por apiário"
+            aria-label={`Filtrar por ${groupSingular}`}
             data-testid="expenses-apiary-filter"
           >
-            <option value="all">Todos os apiários</option>
+            <option value="all">Qualquer {groupSingular}</option>
             {usedApiaries.map((name) => (
               <option key={name} value={name}>
                 {name}

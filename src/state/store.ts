@@ -13,7 +13,7 @@ import { GoogleAuth } from '../adapters/drive/googleAuth'
 import { GoogleDriveGateway } from '../adapters/drive/googleDrive'
 import { runSync } from '../adapters/sync/runSync'
 import { createWorkbookBytes } from '../adapters/xlsx/workbook'
-import { cleanName, DEFAULT_CATEGORIES, ensureCategories, foldLabel, resolveCategoryName } from '../core/categories'
+import { cleanName, ensureCategories, foldLabel, resolveCategoryName } from '../core/categories'
 import { newId } from '../core/ids'
 import {
   contentSignature,
@@ -24,11 +24,14 @@ import {
   type ExpenseInput
 } from '../core/expenses'
 import { AuthRequiredError } from '../core/ports'
+import { applyProfileSettings, defaultSettings, normalizeSettings, onboardingSettings, withGroupVocabulary } from '../core/settings'
 import {
   EMPTY_SYNC_RUNTIME,
   type Category,
   type DriveLink,
   type Expense,
+  type GroupVocabulary,
+  type ProfileId,
   type Settings,
   type SyncRuntime,
   type ThemePref,
@@ -85,7 +88,9 @@ export interface AppStore {
   dismissToast: (id: number) => void
   setTheme: (theme: ThemePref) => Promise<void>
   setAutoSync: (enabled: boolean) => Promise<void>
-  completeOnboarding: () => Promise<void>
+  completeOnboarding: (profileId?: ProfileId) => Promise<void>
+  applyProfile: (profileId: ProfileId) => Promise<{ added: number }>
+  setGroupVocabulary: (group: GroupVocabulary) => Promise<void>
   setClientId: (clientId: string) => void
   addCategory: (draft: CategoryDraft) => Promise<Category>
   updateCategory: (id: string, patch: Partial<Omit<Category, 'id'>>) => Promise<void>
@@ -97,16 +102,6 @@ export interface AppStore {
   exportWorkbook: () => Promise<Uint8Array>
   templateWorkbook: () => Promise<Uint8Array>
   resetAll: () => Promise<void>
-}
-
-function defaultSettings(): Settings {
-  return {
-    onboarded: false,
-    theme: 'auto',
-    categories: DEFAULT_CATEGORIES,
-    autoSync: true,
-    drive: null
-  }
 }
 
 function readClientId(): string {
@@ -193,7 +188,7 @@ export const useAppStore = create<AppStore>()((set, get) => ({
   init: async () => {
     if (get().ready) return
     const snapshot = await loadSnapshot()
-    const settings = snapshot.settings ?? defaultSettings()
+    const { settings, migrated } = normalizeSettings(snapshot.settings)
     set({
       ready: true,
       expenses: snapshot.expenses,
@@ -204,7 +199,7 @@ export const useAppStore = create<AppStore>()((set, get) => ({
       clientId: readClientId(),
       sync: { ...EMPTY_SYNC_RUNTIME }
     })
-    if (!snapshot.settings) await saveSettings(settings)
+    if (migrated) await saveSettings(settings)
     bindListeners()
     if (settings.drive) {
       const pair = ensureGateway(get().clientId)
@@ -308,8 +303,21 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     if (enabled) scheduleAutoSync(200)
   },
 
-  completeOnboarding: async () => {
-    const settings = { ...get().settings, onboarded: true }
+  completeOnboarding: async (profileId) => {
+    const settings = onboardingSettings(get().settings, profileId)
+    await saveSettings(settings)
+    set({ settings })
+  },
+
+  applyProfile: async (profileId) => {
+    const { settings, added } = applyProfileSettings(get().settings, profileId)
+    await saveSettings(settings)
+    set({ settings })
+    return { added }
+  },
+
+  setGroupVocabulary: async (group) => {
+    const settings = withGroupVocabulary(get().settings, group)
     await saveSettings(settings)
     set({ settings })
   },

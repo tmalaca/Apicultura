@@ -138,7 +138,7 @@ export function HomeScreen() {
             )}
           </div>
           {recent.length === 0 ? (
-            <EmptyState title="Ainda não há despesas" text="Toca em Açúcar ou no botão + para registar a primeira." />
+            <EmptyState title="Ainda não há despesas" text="Toca num atalho do favo ou no botão + para registar a primeira." />
           ) : (
             <div className="expense-list" data-testid="recent-list">
               {recent.map((expense, index) => (

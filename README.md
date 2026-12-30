@@ -1,8 +1,8 @@
-# Favo — contas do apiário
+# Favo — despesas num toque
 
-Aplicação para registar despesas de apicultura num toque, a partir do telemóvel ou do computador, mantendo o Excel
-no Google Drive em dia nos dois sentidos. Funciona sem internet e não tem servidor nem contas próprias: os dados
-vivem no dispositivo e no ficheiro do dono.
+Aplicação para registar despesas do dia a dia — de um apiário a uma casa ou a uma obra — num toque, a partir do
+telemóvel ou do computador, mantendo o Excel no Google Drive em dia nos dois sentidos. Funciona sem internet e não
+tem servidor nem contas próprias: os dados vivem no dispositivo e no ficheiro do dono.
 
 **App online:** <https://tmalaca.github.io/Apicultura/>
 
@@ -11,12 +11,16 @@ vivem no dispositivo e no ficheiro do dono.
 
 ## O que faz
 
-- **Atalhos do apiário em favo**: Açúcar ao centro e Alimentação, Medicamentos, Cera, Material, Rainhas e enxames à
-  volta. Toca numa categoria, escreve o valor e guarda. Açúcar, alimentação e outras têm quantidades rápidas (1 kg,
-  5 kg, 25 kg…).
+- **Perfis prontos**: no arranque escolhes o perfil — **Apiário**, **Casa**, **Obra** ou **Outro** — e o Favo
+  traz as categorias, ícones, cores e unidades desse perfil, além do nome do grupo (Apiário, Divisão, Fase, Projeto…).
+  Em Ajustes podes mudar o perfil (acrescenta as categorias que faltarem sem apagar as existentes) e editar o
+  vocabulário do grupo no singular e no plural. A identidade Favo mantém-se, com texto neutro por omissão.
+- **Atalhos em favo**: a categoria principal do perfil ao centro (Açúcar no apiário, Casa em casa, Materiais na
+  obra) e cinco à volta. Toca numa categoria, escreve o valor e guarda. Açúcar, alimentação e outras têm quantidades
+  rápidas (1 kg, 5 kg, 25 kg…); mão de obra sugere horas.
 - **Despesas completas**: categoria, descrição, data (Hoje/Ontem/outra), quantidade, unidade, preço unitário
-  (total calculado sozinho), fornecedor, apiário e notas. Editar, apagar com "Anular" e pesquisar por qualquer campo.
-  Ao registar, os **últimos valores da categoria** aparecem em chips de um toque; fornecedor e apiário sugerem o
+  (total calculado sozinho), fornecedor, grupo (apiário/divisão/fase/projeto) e notas. Editar, apagar com "Anular" e pesquisar por qualquer campo.
+  Ao registar, os **últimos valores da categoria** aparecem em chips de um toque; fornecedor e grupo sugerem o
   histórico. Ao editar uma despesa, **Repetir hoje** cria logo uma cópia com a data de hoje (com "Anular").
 - **Excel como base de dados**:
   - Importa qualquer folha de cálculo `.xlsx`: deteta a linha do cabeçalho, propõe o mapeamento das colunas
@@ -30,9 +34,9 @@ vivem no dispositivo e no ficheiro do dono.
   - Em conflito no mesmo campo, ganha o Excel (a fonte de verdade). Alterações a campos diferentes combinam-se.
   - Sem rede, as alterações ficam em fila e sincronizam quando a rede volta.
 - **Análise**: "Favo de gastos" com 37 hexágonos proporcionais por categoria, totais do período (mês, mês passado,
-  ano, tudo), gráfico dos últimos 12 meses, gastos por apiário (quando preenchido), maiores despesas e fornecedores.
-  Toca numa categoria (destaca) e em «Ver despesas de …», ou num apiário, para abrires a lista já filtrada com o
-  período escolhido; toca numa das maiores despesas para a editares. Em Despesas há filtro por apiário, ordenação
+  ano, tudo), gráfico dos últimos 12 meses, gastos por grupo (apiário/divisão/fase/projeto, quando preenchido), maiores
+  despesas e fornecedores. Toca numa categoria (destaca) e em «Ver despesas de …», ou num grupo, para abrires a lista
+  já filtrada com o período escolhido; toca numa das maiores despesas para a editares. Em Despesas há filtro por grupo, ordenação
   (mais recentes, maior valor, menor valor), o período ativo como chip removível e «Limpar filtros».
 - **Início com ritmo do mês**: além do total do mês e da comparação com o mês anterior, mostra a média diária e a
   projeção até ao fim do mês; cada categoria de «Este mês por categoria» abre as despesas desse mês já filtradas.
@@ -94,7 +98,7 @@ Para ativar o hook de pré-commit (menos de 15 s): `git config core.hooksPath .g
 ## Estrutura
 
 ```
-src/core/        núcleo puro: despesas, dinheiro, datas, categorias, merge, analytics, contrato do Excel, portas
+src/core/        núcleo puro: despesas, dinheiro, datas, categorias, perfis, definições, merge, analytics, contrato do Excel, portas
 src/adapters/    IndexedDB (Dexie), ExcelJS (xlsx), Google Drive REST + Google Identity, orquestrador de sync
 src/state/       store Zustand: estado da app, ações, auto-sync, fila offline, importação/exportação
 src/ui/          React: ecrãs, componentes, tema CSS, animações (motion)
@@ -110,8 +114,9 @@ Mais detalhe em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TRAPS.md`
 
 - `npm run check`: 51 testes unitários, verificação de tipos e ratchet de arquitetura.
 - `npm run test:e2e`: 56 verificações headless — atalhos, edição, repetir hoje com anular, toasts acima do
-  formulário, valores habituais e sugestões de fornecedor/apiário, validação, importação Excel (16 linhas,
-  categoria nova), análise (incluindo gastos por apiário e salto para as despesas filtradas), ligação ao Drive,
+  formulário, valores habituais e sugestões de fornecedor/grupo, validação, importação Excel (16 linhas,
+  categoria nova), análise (incluindo gastos por grupo e salto para as despesas filtradas), perfis Casa e Obra com
+  vocabulário configurável e exportação com coluna «Projeto», ligação ao Drive,
   envio automático, edição e linha nova no Excel a entrar na app, apagar no telemóvel a sair do Excel, fila
   offline, tema noite, teclado (Escape, N, /), foco devolvido ao fechar o formulário, movimento reduzido e ausência
   de erros de consola.

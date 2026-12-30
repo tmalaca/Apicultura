@@ -24,6 +24,16 @@ export interface Category {
   quick: boolean
   /** Suggested quantities offered in the quick-add sheet. */
   quickQuantities: number[]
+  /** Optional example used as the description placeholder in the form. */
+  example?: string
+}
+
+export type ProfileId = 'apiario' | 'casa' | 'obra' | 'outro'
+
+/** User-facing name of the optional grouping field stored on every expense (Excel column "Projeto"). */
+export interface GroupVocabulary {
+  singular: string
+  plural: string
 }
 
 export interface Expense {
@@ -61,6 +71,8 @@ export interface DriveLink {
 export interface Settings {
   onboarded: boolean
   theme: ThemePref
+  profileId: ProfileId
+  group: GroupVocabulary
   categories: Category[]
   autoSync: boolean
   drive: DriveLink | null

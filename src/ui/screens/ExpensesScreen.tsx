@@ -13,6 +13,7 @@ import { navigate, useRouteQuery } from '../router'
 export function ExpensesScreen() {
   const expenses = useAppStore((s) => s.expenses)
   const categories = useAppStore((s) => s.settings.categories)
+  const group = useAppStore((s) => s.settings.group)
   const openSheet = useAppStore((s) => s.openSheet)
   const routeQuery = useRouteQuery()
 
@@ -116,6 +117,7 @@ export function ExpensesScreen() {
         onMonthChange={pickMonth}
         range={range}
         onClearRange={clearRange}
+        group={group}
       />
 
       {filtered.length === 0 ? (

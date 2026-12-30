@@ -25,6 +25,7 @@ const EXTRA_FIELDS: ImportKey[] = ['quantity', 'unitPrice', 'unit', 'supplier', 
 
 export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const categories = useAppStore((s) => s.settings.categories)
+  const group = useAppStore((s) => s.settings.group)
   const importExpenses = useAppStore((s) => s.importExpenses)
   const pushToast = useAppStore((s) => s.pushToast)
 
@@ -40,6 +41,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => 
   const [importing, setImporting] = useState(false)
   const [dragOver, setDragOver] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const fieldLabel = (key: ImportKey): string => (key === 'apiary' ? group.singular : IMPORT_FIELDS.find((f) => f.key === key)?.label ?? key)
 
   useEffect(() => {
     if (open) return
@@ -242,7 +244,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => 
                 return (
                   <label className="field" key={key}>
                     <span className="field-label">
-                      {field.label}
+                      {fieldLabel(key)}
                       {field.required ? ' *' : ''}
                     </span>
                     <select
@@ -264,7 +266,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => 
             </div>
 
             <button type="button" className="more-toggle" onClick={() => setShowExtra((v) => !v)} aria-expanded={showExtra}>
-              {showExtra ? 'Menos colunas' : 'Quantidade, preço unitário, fornecedor, apiário, notas'}
+              {showExtra ? 'Menos colunas' : `Quantidade, preço unitário, fornecedor, ${group.singular.toLocaleLowerCase('pt-PT')}, notas`}
             </button>
             <AnimatePresence initial={false}>
               {showExtra && (
@@ -282,7 +284,7 @@ export function ImportDialog({ open, onClose }: { open: boolean; onClose: () => 
                       const value = mapping[key]
                       return (
                         <label className="field" key={key}>
-                          <span className="field-label">{field.label}</span>
+                          <span className="field-label">{fieldLabel(key)}</span>
                           <select
                             className="select input-sm"
                             value={value === undefined ? '' : String(value)}

@@ -36,3 +36,8 @@ Opção 2, com este contrato:
 - Colunas extra acrescentadas à mão na folha `Despesas` sobrevivem porque as linhas são atualizadas célula a célula,
   mas não são mostradas na app.
 - Conflitos no mesmo campo perdem sempre a edição local; é previsível e explicado no toast ("ficou o valor do Excel").
+
+## Emenda (ADR 0006)
+- O cabeçalho canónico da coluna de agrupamento passa a ser `Projeto` (campo interno `apiary`, mesma posição);
+  a leitura aceita sinónimos como `Apiário`, `Grupo`, `Local`, `Divisão`, `Fase`, `Etiqueta`, `Zona` e
+  `Centro de custo`, e ficheiros existentes com «Apiário» preservam o respetivo cabeçalho.

@@ -34,6 +34,7 @@ const PERIODS: Array<[Period, string]> = [
 export function AnalysisScreen() {
   const expenses = useAppStore((s) => s.expenses)
   const categories = useAppStore((s) => s.settings.categories)
+  const group = useAppStore((s) => s.settings.group)
   const openSheet = useAppStore((s) => s.openSheet)
   const [period, setPeriod] = useState<Period>('month')
   const [active, setActive] = useState<string | null>(null)
@@ -59,7 +60,7 @@ export function AnalysisScreen() {
       <header className="page-head analysis-head">
         <div>
           <h1 className="page-title">Análise</h1>
-          <p className="page-sub">Para onde vai o dinheiro do apiário.</p>
+          <p className="page-sub">Para onde vai o dinheiro.</p>
         </div>
         <div className="segmented" role="group" aria-label="Período">
           {PERIODS.map(([value, label]) => (
@@ -187,9 +188,9 @@ export function AnalysisScreen() {
           {apiaries.length > 0 && (
             <section data-testid="apiary-breakdown">
               <div className="section-head">
-                <h2 className="section-title">Gastos por apiário</h2>
+                <h2 className="section-title">Gastos por {group.singular.toLocaleLowerCase('pt-PT')}</h2>
                 <span className="result-count">
-                  {apiaries.length} {apiaries.length === 1 ? 'apiário' : 'apiários'}
+                  {apiaries.length} {apiaries.length === 1 ? group.singular.toLocaleLowerCase('pt-PT') : group.plural.toLocaleLowerCase('pt-PT')}
                 </span>
               </div>
               <div className="breakdown-list">

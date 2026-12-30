@@ -12,37 +12,12 @@ import { ExpenseMoreFields } from './ExpenseMoreFields'
 import { AmountPresets, FieldSuggestions } from './QuickFill'
 import { Sheet } from './Sheet'
 
-function placeholderFor(category: string): string {
-  switch (category) {
-    case 'Açúcar':
-      return 'Saco de açúcar 25 kg'
-    case 'Alimentação':
-      return 'Xarope ou pasta de alimentação'
-    case 'Medicamentos':
-      return 'Apivar ou ácido oxálico'
-    case 'Cera':
-      return 'Lâminas de cera'
-    case 'Material':
-      return 'Caixa nova ou fato de apicultor'
-    case 'Rainhas e enxames':
-      return 'Rainha fecundada'
-    case 'Colheita e embalagens':
-      return 'Potes de 500 g'
-    case 'Apiário e transporte':
-      return 'Transporte ao apiário'
-    case 'Combustível':
-      return 'Gasóleo'
-    case 'Serviços e quotas':
-      return 'Quota da associação'
-    default:
-      return 'Descrição da despesa'
-  }
-}
 
 export function ExpenseSheet() {
   const sheet = useAppStore((s) => s.sheet)
   const closeSheet = useAppStore((s) => s.closeSheet)
   const categories = useAppStore((s) => s.settings.categories)
+  const group = useAppStore((s) => s.settings.group)
   const expenses = useAppStore((s) => s.expenses)
   const addExpense = useAppStore((s) => s.addExpense)
   const updateExpense = useAppStore((s) => s.updateExpense)
@@ -381,7 +356,7 @@ export function ExpenseSheet() {
             className="input"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder={category ? `Ex.: ${placeholderFor(category.name)}` : 'Ex.: Saco de açúcar 25 kg'}
+            placeholder={category?.example ? `Ex.: ${category.example}` : 'Ex.: descrição da despesa'}
             maxLength={160}
             autoComplete="off"
             data-testid="description-input"
@@ -426,6 +401,7 @@ export function ExpenseSheet() {
           </button>
           <ExpenseMoreFields
             open={moreOpen}
+            groupLabel={group.singular}
             value={{ quantityText, unit, unitPriceText, supplier, apiary, notes }}
             onChange={(patch) => {
               if (patch.quantityText !== undefined) setQuantityText(patch.quantityText)
