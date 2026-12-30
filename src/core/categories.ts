@@ -1,4 +1,4 @@
-import type { Category, Tone } from './types'
+import type { Category } from './types'
 import { TONES } from './types'
 
 export const ICON_KEYS = [
@@ -23,8 +23,6 @@ export const ICON_KEYS = [
   'book',
   'gift'
 ] as const
-
-export type IconKey = (typeof ICON_KEYS)[number]
 
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'acucar', name: 'Açúcar', icon: 'candy', tone: 'honey', unit: 'kg', quick: true, quickQuantities: [1, 5, 25], example: 'Saco de açúcar 25 kg' },
@@ -79,14 +77,6 @@ export function resolveCategoryName(raw: string, categories: Category[]): string
 
 export function findCategory(categories: Category[], name: string): Category | undefined {
   return findMatching(categories, foldLabel(name))
-}
-
-export function iconForCategory(categories: Category[], name: string): string {
-  return findCategory(categories, name)?.icon ?? 'tag'
-}
-
-export function toneForCategory(categories: Category[], name: string): Tone {
-  return findCategory(categories, name)?.tone ?? 'stone'
 }
 
 /** Adds categories typed in Excel that are not known yet; never mutates the input. */

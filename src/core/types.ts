@@ -78,13 +78,6 @@ export interface Settings {
   drive: DriveLink | null
 }
 
-export interface SyncSnapshot {
-  /** Records exactly as they were in the Excel file after the last successful sync. */
-  base: Record<string, Expense>
-  /** Locally deleted ids waiting to be removed from the Excel file. */
-  tombstones: Record<string, string>
-}
-
 export type SyncPhase = 'idle' | 'syncing' | 'error'
 
 export interface SyncStats {

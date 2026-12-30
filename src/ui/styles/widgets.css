@@ -1,0 +1,339 @@
+/* ---------- Category badge & expense row ---------- */
+.cat-hex {
+  width: 40px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+
+.cat-hex.sm {
+  width: 30px;
+  height: 33px;
+}
+
+.cat-hex.lg {
+  width: 50px;
+  height: 55px;
+}
+
+.cat-hex.xl {
+  width: 64px;
+  height: 70px;
+}
+
+.expense-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.expense-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+
+.expense-row:last-child {
+  border-bottom: none;
+}
+
+.expense-row:hover {
+  background: var(--surface-2);
+}
+
+.expense-row:active {
+  background: var(--surface-3);
+}
+
+.expense-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.expense-title {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-meta {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-amount {
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px 2px 6px;
+  border-bottom: 1.5px solid var(--ink);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.day-total {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Rolling odometer numbers ---------- */
+.rolling {
+  display: inline-flex;
+  height: 1em;
+  line-height: 1;
+  overflow: hidden;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.roll-chars {
+  display: inline-flex;
+  align-items: flex-start;
+  height: 1em;
+  white-space: nowrap;
+}
+
+.roll-digit {
+  display: inline-block;
+  width: 1ch;
+  height: 1em;
+  overflow: hidden;
+  text-align: center;
+  flex: none;
+}
+
+.roll-column {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.roll-cell {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+  flex: none;
+}
+
+.roll-static {
+  display: inline-block;
+  height: 1em;
+  line-height: 1em;
+  white-space: pre;
+  flex: none;
+}
+
+/* ---------- Hex quick-add cluster ---------- */
+.hex-cluster {
+  position: relative;
+  width: min(100%, 352px);
+  aspect-ratio: 3 / 3.1547;
+  margin: 2px auto 0;
+}
+
+.hex-cell {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 2.5px 0 var(--shadow-ink));
+  border-radius: 0;
+}
+
+.hex-cell:hover {
+  z-index: 2;
+}
+
+.hex-shape {
+  width: 93%;
+  height: 93%;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 2px;
+  text-align: center;
+  background: var(--tone, var(--honey));
+  color: var(--tone-ink, var(--honey-ink));
+  line-height: 1.12;
+}
+
+.hex-icon {
+  display: grid;
+  place-items: center;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.hex-cell:hover .hex-icon {
+  transform: rotate(-7deg) scale(1.08);
+}
+
+.hex-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.015em;
+  max-width: 100%;
+  overflow-wrap: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hex-cell.is-center .hex-label {
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hex-cell.is-more {
+  filter: drop-shadow(0 2.5px 0 var(--line-strong));
+}
+
+.hex-cell.is-more .hex-shape {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+[data-theme='night'] .hex-cell.is-more .hex-shape {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.hex-cell:focus-visible {
+  outline: none;
+}
+
+.hex-cell:focus-visible .hex-shape {
+  outline: 3px solid var(--focus);
+  outline-offset: -6px;
+}
+
+/* ---------- Sheets & dialogs ---------- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.sheet-panel {
+  width: 100%;
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 4px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-2);
+  border: 1.5px solid var(--line-strong);
+  border-bottom: none;
+}
+
+.sheet-handle {
+  padding: 10px 0 6px;
+  display: flex;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet-handle span {
+  display: block;
+  width: 44px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--line-strong);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  touch-action: none;
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheet-wide .sheet-panel,
+.sheet-panel.sheet-wide {
+  max-width: none;
+}
+
+@media (min-width: 720px) {
+  .sheet-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .sheet-panel {
+    width: min(100%, 560px);
+    border-radius: var(--r-lg);
+    border-bottom: 1.5px solid var(--line-strong);
+    padding: 20px 24px 24px;
+    max-height: 90dvh;
+  }
+
+  .sheet-panel.sheet-wide {
+    width: min(100%, 740px);
+  }
+
+  .sheet-handle {
+    display: none;
+    cursor: default;
+  }
+
+  .sheet-head {
+    touch-action: auto;
+  }
+}

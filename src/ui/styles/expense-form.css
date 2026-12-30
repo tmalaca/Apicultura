@@ -1,0 +1,206 @@
+/* ---------- Expense form ---------- */
+.exp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.amount-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 10px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 2px solid var(--line-strong);
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+
+.amount-box:focus-within {
+  border-color: var(--ink);
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+}
+
+.amount-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  font-size: clamp(2.05rem, 9vw, 2.8rem);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  padding: 0;
+  outline: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.5;
+}
+
+.amount-currency {
+  font-family: var(--font-display);
+  font-stretch: 110%;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+
+.amount-note {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  margin-top: -7px;
+}
+
+.cat-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  max-width: 100%;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+.cat-select-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--ink-2);
+}
+
+.cat-select-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cat-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.cat-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px 6px 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: left;
+  transition: border-color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+
+.cat-pick:hover {
+  border-color: var(--ink-2);
+}
+
+.cat-pick.is-active {
+  border-color: var(--ink);
+  background: var(--honey-soft);
+  color: var(--honey-ink);
+}
+
+.cat-pick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+}
+
+.qty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.date-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.date-input {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--ink-2);
+  width: fit-content;
+  text-align: left;
+}
+
+.more-toggle:hover {
+  color: var(--ink);
+}
+
+.more-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  padding-top: 8px;
+}
+
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  border: 1.5px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 2px;
+}
+
+.sheet-actions .btn-primary {
+  flex: 1 1 160px;
+}

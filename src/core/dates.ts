@@ -141,7 +141,6 @@ const shortDate = new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'sho
 const shortDateYear = new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' })
 const monthLong = new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' })
 const monthShort = new Intl.DateTimeFormat('pt-PT', { month: 'short' })
-const weekdayShort = new Intl.DateTimeFormat('pt-PT', { weekday: 'short' })
 
 function utcNoon(key: string): Date {
   const [y, m, d] = key.split('-').map(Number)
@@ -164,10 +163,6 @@ export function formatMonthLabel(monthKey: string, short = false): string {
 
 export function formatMonthShort(monthKey: string): string {
   return monthShort.format(utcNoon(`${monthKey}-01`)).replace('.', '')
-}
-
-export function formatWeekdayShort(key: string): string {
-  return weekdayShort.format(utcNoon(key)).replace('.', '')
 }
 
 /** Relative day label used in lists: Hoje, Ontem, or 27 dez 2026. */

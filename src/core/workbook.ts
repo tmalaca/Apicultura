@@ -335,10 +335,3 @@ export function parseAppWorkbookGrid(grid: unknown[][], ctx: ParseContext): Pars
   parsed.headerRowIndex = headerRowIndex
   return parsed
 }
-
-/** Converts the raw categories of a parsed grid into category definitions when needed. */
-export function categoryNamesFromExpenses(expenses: Expense[]): string[] {
-  const names = new Set<string>()
-  for (const e of expenses) names.add(e.category)
-  return [...names]
-}

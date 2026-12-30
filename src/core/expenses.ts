@@ -155,17 +155,3 @@ export function pendingCount(
   return count
 }
 
-export function expenseToInput(e: Expense): ExpenseInput {
-  return {
-    date: e.date,
-    category: e.category,
-    description: e.description,
-    quantity: e.quantity,
-    unit: e.unit,
-    unitPrice: e.unitPrice,
-    total: e.total,
-    supplier: e.supplier,
-    apiary: e.apiary,
-    notes: e.notes
-  }
-}

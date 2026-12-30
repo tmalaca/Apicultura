@@ -39,14 +39,6 @@ export function formatEUR(value: number): string {
   return eur.format(roundMoney(value))
 }
 
-/** Compact form for charts and axes: 12,5 € or 1,2 mil €. */
-export function formatEURCompact(value: number): string {
-  const abs = Math.abs(value)
-  if (abs >= 10000) return `${new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 1 }).format(value / 1000)} mil €`
-  if (abs >= 1000) return `${new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 }).format(value)} €`
-  return formatEUR(value)
-}
-
 const decimal = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 })
 const decimal1 = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 1 })
 

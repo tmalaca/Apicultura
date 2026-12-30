@@ -107,9 +107,11 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
   cada categoria, `datalist` de fornecedores/grupos frequentes, e **Repetir hoje** no formulário de edição.
   A análise agrupa também pelo grupo configurável (`byApiary` em `core/analytics.ts`). Os toasts passam para o topo
   (`.toasts.is-raised`) enquanto o sheet está aberto, para não taparem os campos.
-- CSS artesanal em quatro ficheiros com ratchet de linhas: `tokens.css` (cor, tipo, forma, movimento),
-  `base.css`, `components.css` (shell, navegação, botões, formulários, linhas, favo de atalhos, sheets) e
-  `bits.css` (toasts, estados vazios, arranque, importação); `screens.css` para os ecrãs.
+- CSS artesanal dividido por secções coesas e com ratchet de linhas: `tokens.css` (cor, tipo, forma, movimento),
+  `base.css`, `components.css` (shell, navegação, sincronização), `controls.css` (botões, formulários, chips),
+  `widgets.css` (linhas, odómetro, favo, sheets), `bits.css` (toasts, estados vazios), `screens.css` (Início e
+  Despesas), `analysis.css`, `settings.css`, `expense-form.css`, `onboarding.css`, `drilldown.css` e `profiles.css`.
+  A ordem de importação em `main.tsx` preserva a cascata; `npm run architecture` falha acima de 1000 linhas por ficheiro.
 - Movimento (`motion` + `MotionConfig reducedMotion="user"`): transições de página direcionais; `RollingNumber`
   (odómetro de dígitos com spring, cópia `.sr-only` e modo estático com movimento reduzido); `Sheet` com arrastar
   para fechar por física (>110 px ou >700 px/s); favo de atalhos com bloom escalonado; erro de formulário com shake;
@@ -138,8 +140,8 @@ ignoradas com motivo e categorias novas; `store.importExpenses` aplica em modo "
 
 ## Verificação
 
-- `npm run check` = `tsc --noEmit` + Vitest (51 testes) + `scripts/check-architecture.mjs` (orçamento de linhas por
-  ficheiro de concentração e pureza do núcleo).
+- `npm run check` = `tsc --noEmit` + Vitest (62 testes) + `scripts/check-architecture.mjs` (orçamento de linhas por
+  ficheiro de concentração, pureza do núcleo e máximo de 1000 linhas por ficheiro).
 - `npm run test:e2e` = `tests/e2e/run.mjs`: Chromium headless contra `vite preview`; relógio fixo a 29/12/2026
   15:00 UTC; Google Identity, userinfo e Drive simulados por interceção de rotas; Excel real (ExcelJS) no Drive
   simulado para provar o round-trip; capturas em `verification/` (mobile 390×844 e desktop 1440×900, claro e escuro,

@@ -29,9 +29,15 @@ const lineBudgets = {
   'src/ui/screens/ExpensesScreen.tsx': 220,
   'src/ui/screens/AnalysisScreen.tsx': 300,
   'src/ui/screens/SettingsScreen.tsx': 520,
-  'src/ui/styles/components.css': 1160,
+  'src/ui/styles/components.css': 480,
+  'src/ui/styles/controls.css': 380,
+  'src/ui/styles/widgets.css': 360,
   'src/ui/styles/bits.css': 240,
-  'src/ui/styles/screens.css': 1330
+  'src/ui/styles/screens.css': 380,
+  'src/ui/styles/analysis.css': 360,
+  'src/ui/styles/settings.css': 320,
+  'src/ui/styles/expense-form.css': 230,
+  'src/ui/styles/onboarding.css': 150
 }
 
 const failures = []
@@ -67,11 +73,35 @@ for (const file of walk(coreDir)) {
   }
 }
 
+// No hand-written file may exceed 1000 lines (lockfiles and generated folders are excluded).
+const MAX_LINES = 1000
+const TEXT_EXT = /\.(ts|tsx|js|mjs|cjs|css|html|md|json|ya?ml|sh|xml|gradle|kts|properties)$/
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'verification', '.git', '.gradle', 'build', 'public'])
+function walkAll(dir) {
+  const out = []
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    const st = statSync(full)
+    if (st.isDirectory()) {
+      if (!SKIP_DIRS.has(name)) out.push(...walkAll(full))
+    } else if (TEXT_EXT.test(name) && name !== 'package-lock.json') {
+      out.push(full)
+    }
+  }
+  return out
+}
+for (const file of walkAll(root)) {
+  const rel = relative(root, file)
+  if (rel.startsWith('android/') && rel.includes('/res/')) continue
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/).length - 1
+  if (lines > MAX_LINES) failures.push(`${rel}: ${lines} lines (max ${MAX_LINES} per file)`)
+}
+
 if (failures.length > 0) {
   console.error('Architecture checks failed:')
   for (const failure of failures) console.error(`- ${failure}`)
   console.error('Extract a cohesive module instead of increasing the budget.')
   process.exitCode = 1
 } else {
-  console.log(`Architecture checks passed for ${Object.keys(lineBudgets).length} budgeted files and a pure core.`)
+  console.log(`Architecture checks passed for ${Object.keys(lineBudgets).length} budgeted files, a pure core and the ${MAX_LINES}-line limit.`)
 }

@@ -114,8 +114,9 @@ Mais detalhe em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TRAPS.md`
 
 ## Estado verificado
 
-- `npm run check`: 51 testes unitários, verificação de tipos e ratchet de arquitetura.
-- `npm run test:e2e`: 56 verificações headless — atalhos, edição, repetir hoje com anular, toasts acima do
+- `npm run check`: 62 testes unitários, verificação de tipos e ratchet de arquitetura (orçamentos por ficheiro e máximo de
+  1000 linhas por ficheiro de código/CSS).
+- `npm run test:e2e`: 85 verificações headless — atalhos, edição, repetir hoje com anular, toasts acima do
   formulário, valores habituais e sugestões de fornecedor/grupo, validação, importação Excel (16 linhas,
   categoria nova), análise (incluindo gastos por grupo e salto para as despesas filtradas), perfis Casa e Obra com
   vocabulário configurável e exportação com coluna «Projeto», ligação ao Drive,
