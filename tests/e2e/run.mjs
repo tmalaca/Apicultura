@@ -81,6 +81,30 @@ async function shot(page, name) {
   await page.screenshot({ path: resolve(shotsDir, name) })
 }
 const text = async (page, selector) => ((await page.locator(selector).first().textContent()) ?? '').replace(/\s+/g, ' ').trim()
+const clippedFavoLabels = (page) =>
+  page.locator('.hex-label').evaluateAll((els) =>
+    els
+      .map((el) => {
+        const shape = el.closest('.hex-shape')
+        const s = shape.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const t = range.getBoundingClientRect()
+        const halfWidth = (y) => {
+          if (y < 0 || y > 1) return 0
+          if (y < 0.24) return (y / 0.24) * 0.46
+          if (y <= 0.76) return 0.46
+          return 0.46 * ((1 - y) / 0.24)
+        }
+        const allowed = Math.min(halfWidth((t.top - s.top) / s.height), halfWidth((t.bottom - s.top) / s.height)) * s.width
+        const textHalf = Math.max(
+          Math.abs(t.left - (s.left + s.width / 2)),
+          Math.abs(t.right - (s.left + s.width / 2))
+        )
+        return textHalf - allowed > 0.5 ? el.textContent : null
+      })
+      .filter(Boolean)
+  )
 const chipKind = (page) => page.locator('[data-testid="sync-chip"]').first().getAttribute('data-sync-kind')
 
 async function addViaQuick(page, { testid, amount, description, quantity }) {
@@ -786,6 +810,8 @@ try {
     (await gpage.locator('[data-testid="quick-obra-materiais"]').count()) === 1 &&
       (await gpage.locator('[data-testid="hex-cluster"]').getAttribute('data-testid')) === 'hex-cluster'
   )
+  const obraClipped = await clippedFavoLabels(gpage)
+  check('rótulos do favo de Obra cabem nos hexágonos', obraClipped.length === 0, obraClipped.join(', '))
   await waitFor(async () => (await gpage.locator('[data-testid="toast"]').count()) === 0, { timeout: 7000, label: 'toasts saem antes da captura' })
   await shot(gpage, '28-home-obra-mobile-light.png')
   await gpage.click('[data-testid="tab-settings"]')
@@ -806,6 +832,27 @@ try {
     exportedHeaders.join('|')
   )
   await generic.close()
+
+  // ---------------------------------------------------------------- favo labels: Negócio and Viagem
+  console.log('\nPerfis Negócio e Viagem · rótulos do favo')
+  for (const profile of ['negocio', 'viagem']) {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      locale: 'pt-PT',
+      timezoneId: 'Europe/Lisbon'
+    })
+    const p = await openApp(ctx, `favo-${profile}`)
+    await p.waitForSelector('[data-testid="onboarding"]')
+    await p.click(`[data-testid="profile-${profile}"]`)
+    await p.click('[data-testid="onboarding-start"]')
+    await p.waitForSelector('[data-testid="home-screen"]')
+    await p.waitForTimeout(900)
+    const clipped = await clippedFavoLabels(p)
+    check(`rótulos do favo de ${profile} cabem nos hexágonos`, clipped.length === 0, clipped.join(', '))
+    await shot(p, `30-home-${profile}-mobile-light.png`)
+    await ctx.close()
+  }
 
   // ---------------------------------------------------------------- reduced motion
   console.log('\nMovimento reduzido')

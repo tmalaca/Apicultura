@@ -72,7 +72,7 @@ export function HexCluster({
           <span className="hex-icon">
             <CategoryIcon icon={center.icon} size={27} strokeWidth={2.3} />
           </span>
-          <span className="hex-label">{center.name}</span>
+          <span className={`hex-label ${center.name.length > 9 ? 'is-long' : ''}`}>{center.name}</span>
         </span>
       </motion.button>
 

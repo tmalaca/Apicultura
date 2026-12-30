@@ -204,7 +204,7 @@
   font-weight: 700;
   font-size: 13px;
   letter-spacing: -0.015em;
-  max-width: 100%;
+  max-width: 92%;
   overflow-wrap: normal;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -218,6 +218,12 @@
   font-size: 18px;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+
+.hex-cell.is-center .hex-label.is-long {
+  font-stretch: 102%;
+  font-size: 15.5px;
+  letter-spacing: -0.03em;
 }
 
 .hex-cell.is-more {
